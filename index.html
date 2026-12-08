@@ -299,6 +299,66 @@ function sqResultat(z,A,CFG,o){ o=o||{}; z.innerHTML=""; z.appendChild(sqMarque(
     b.onclick=()=>fi.click(); fi.onchange=async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return; r.textContent="Calcul…"; const e=await sqEmpreinte(f); r.innerHTML=e===m[1]?"<b style='color:#0a6b2d'>✅ Le fichier est exactement celui qui a été signé.</b>":"<b style='color:#b00020'>❌ Ce fichier n’est pas celui qui a été signé (il a été changé).</b>"; }; }
   z.scrollIntoView({behavior:"smooth"}); }
 
+/* ===== SceauQR P : une page entière dans plusieurs QR (texte complet, vérifiable hors ligne) ===== */
+const SQP_A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-.";
+function sqpEnc(b){ let n=1n; for(const v of b) n=(n<<8n)|BigInt(v); let s=""; while(n>0n){ s=SQP_A[Number(n%38n)]+s; n/=38n; } return s; }
+function sqpDec(s){ let n=0n; for(const ch of String(s).toUpperCase()){ const i=SQP_A.indexOf(ch); if(i<0) return null; n=n*38n+BigInt(i); } const o=[]; while(n>0n){ o.unshift(Number(n&255n)); n>>=8n; } if(o[0]!==1) return null; return new Uint8Array(o.slice(1)); }
+const sqpHex=b=>[...b].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+const sqpRefH=ref=>sgSha(sgU8(String(ref))).slice(0,4);
+async function sqpFlux(bytes,mode){ const cs=mode==="c"?new CompressionStream("deflate-raw"):new DecompressionStream("deflate-raw"); const w=cs.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+const sqpEst=t=>/#p=[0-9A-Za-z.\-]+\s*$/.test(String(t||"").trim());
+/* lit le texte d’un QR « partie » → {base, ref, page, pages, k, K, chunk} */
+function sqpLire(t){ t=String(t||"").trim(); const i=t.indexOf("#p="); if(i<0) return null; const b=sqpDec(t.slice(i+3)); if(!b||b.length<10||b[0]!==0x50) return null;
+  const o={base:t.slice(0,i),ref:sqpHex(b.slice(1,5)),page:b[5],pages:b[6],k:b[7],K:b[8],chunk:b.slice(9)}; if(!o.page||!o.pages||!o.k||!o.K||o.k>o.K||o.page>o.pages) return null; return o; }
+/* assemble les parties et vérifie la signature → objet résultat (même forme que sqAnalyser) */
+async function sqpVerifier(parts,CFG){ const R=o=>Object.assign({etat:"faux",data:""},o); const K=parts[0].K;
+  let n=0; for(let k=1;k<=K;k++) n+=parts[k-1].chunk.length; const flux=new Uint8Array(n); let p=0; for(let k=1;k<=K;k++){ flux.set(parts[k-1].chunk,p); p+=parts[k-1].chunk.length; }
+  if(flux.length<70) return R({titre:"❌ Ce code est abîmé ou incomplet."});
+  const sig=sgB64(flux.slice(flux.length-64)); let txt="";
+  try{ txt=new TextDecoder().decode(await sqpFlux(flux.slice(0,flux.length-64),"d")); }catch(e){ return R({titre:"❌ DOCUMENT MODIFIÉ OU FAUX : les QR de cette page ne vont pas ensemble ou ont été changés."}); }
+  const j=txt.indexOf("\n"); if(j<1) return R({titre:"❌ Ce code est abîmé ou incomplet."}); const cert=txt.slice(0,j), data=txt.slice(j+1);
+  let signe, qui;
+  if(cert==="C"){ signe={x:CFG.root.x,y:CFG.root.y,n:CFG.chef.n,f:CFG.chef.f,k:CFG.root.kid}; qui="C"; }
+  else { const c=sqCertLire(cert); if(!c||!sqVerif(CFG.root.x,CFG.root.y,c.t,c.sig)) return R({data,titre:"❌ FAUX : le signataire n’est pas reconnu par "+CFG.org+"."}); signe=c.pl; qui=c.pl.k; }
+  if(!sqVerif(signe.x,signe.y,sqMsg(CFG.root.kid,qui,data),sig)) return R({data,etat:"mod",titre:"❌ DOCUMENT MODIFIÉ OU FAUX : la signature ne correspond pas à ce contenu."});
+  const mr=data.match(/\nRéférence : ([^\n]+)/), mp=data.match(/\nPage : (\d+)\/(\d+)/), a=parts[0];
+  if(!mr||!mp||sqpHex(sqpRefH(mr[1]))!==a.ref||+mp[1]!==a.page||+mp[2]!==a.pages) return R({data,etat:"mod",titre:"❌ DOCUMENT MODIFIÉ OU FAUX : les numéros de page ou la référence ont été changés."});
+  const rv=(CFG.rev||[]).find(r=>r.k===signe.k);
+  if(rv) return R({data,etat:"retire",signe,titre:"⚠️ Signature juste, mais ce signataire a été retiré le "+rv.d+". Demandez une confirmation à "+CFG.org+"."});
+  return R({data,etat:"ok",signe,ref:mr[1],titre:"✅ PAGE "+a.page+"/"+a.pages+" AUTHENTIQUE : le texte ci-dessous est exactement celui de la page signée."}); }
+/* mémoire des parties reçues (30 min), partagée entre les onglets */
+function sqpMem(f){ let M={}; try{ M=JSON.parse(localStorage.getItem("sqp")||"{}"); }catch(e){} const now=Date.now(); for(const k in M) if(now-M[k].t>1800000) delete M[k]; const r=f(M); try{ localStorage.setItem("sqp",JSON.stringify(M)); }catch(e){} return r; }
+function sqpRanger(o){ const cle=o.ref+"|"+o.page; return sqpMem(M=>{ let g=M[cle]; if(!g||g.K!==o.K) g=M[cle]={K:o.K,pages:o.pages,P:{},t:0}; g.t=Date.now(); g.P[o.k]=sgB64(o.chunk); return {cle,K:g.K,recus:Object.keys(g.P).map(Number)}; }); }
+function sqpGroupe(cle){ return sqpMem(M=>{ const g=M[cle]; if(!g) return null; const [ref,page]=cle.split("|"); const parts=[]; for(let k=1;k<=g.K;k++){ if(!g.P[k]) return null; parts.push({ref,page:+page,pages:g.pages,k,K:g.K,chunk:sgUnB64(g.P[k])}); } return parts; }); }
+function sqpPagesVues(ref,page,pages){ let V={}; try{ V=JSON.parse(localStorage.getItem("sqpv")||"{}"); }catch(e){} const l=new Set(V[ref]||[]); if(page) l.add(page); V[ref]=[...l].sort((a,b)=>a-b); try{ localStorage.setItem("sqpv",JSON.stringify(V)); }catch(e){} return V[ref]; }
+/* caméra continue : reste ouverte jusqu’au dernier QR */
+let SQP_VU="";
+async function sqpCamera(z,onTxt){ if(!("BarcodeDetector" in window)){ const m=document.createElement("p"); m.className="aide"; m.innerHTML="<b>Ce téléphone ne lit pas les QR dans la page.</b> Scannez chaque QR restant avec l’appareil photo du téléphone : les parties s’ajoutent toutes seules ici."; z.appendChild(m); return; }
+  sqStop(); const vid=document.createElement("video"); vid.className="sqVid"; vid.setAttribute("playsinline",""); vid.muted=true; z.appendChild(vid);
+  const msg=document.createElement("p"); msg.className="aide"; msg.textContent="Visez le QR suivant, bien en face, à 15–20 cm…"; z.appendChild(msg);
+  try{ SQ_FLUX=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }catch(e){ msg.textContent="Appareil photo refusé : scannez les autres QR avec l’appareil photo du téléphone."; return; }
+  vid.srcObject=SQ_FLUX; try{ await vid.play(); }catch(e){} const det=new BarcodeDetector({formats:["qr_code"]});
+  const tour=async()=>{ if(!SQ_FLUX) return; let r=[]; try{ r=await det.detect(vid); }catch(e){}
+    for(const x of r){ const v=x.rawValue; if(v&&v!==SQP_VU){ SQP_VU=v; try{ navigator.vibrate&&navigator.vibrate(70); }catch(e){} if(await onTxt(v)) { sqStop(); return; } } }
+    SQ_TOUR=setTimeout(tour,200); }; tour(); }
+/* réception d’une partie : orange tant que la page n’est pas complète */
+async function sqpRecevoir(res,t,CFG){ const o=sqpLire(t); const base=u=>String(u).replace(/index\.html$/,"").replace(/\/?$/,"/");
+  if(!o) { sqResultat(res,{etat:"faux",data:"",titre:"❌ Ce code est abîmé ou incomplet."},CFG); return true; }
+  if(base(o.base)!==base(CFG.url)){ let h=""; try{ h=new URL(o.base).hostname; }catch(e){} sqResultat(res,{etat:"faux",data:"",titre:"❌ FAUX – IMITATION : ce QR imite un document signé, mais il mène vers « "+h+" ». La seule page officielle est "+CFG.url+". N’y tapez aucun code."},CFG); return true; }
+  const g=sqpRanger(o); const parts=g.recus.length===g.K?sqpGroupe(g.cle):null;
+  if(parts){ const A=await sqpVerifier(parts,CFG); sqStop(); sqResultat(res,A,CFG,{sansMemoire:true});
+    if(A.etat==="ok"){ const vues=sqpPagesVues(o.ref,o.page,o.pages); const d=document.createElement("div"); d.className="verdict"; d.style.background=vues.length===o.pages?"#0a6b2d":"#8a5a00";
+      d.textContent=o.pages===1?"Document d’une seule page : vérification complète.":vues.length===o.pages?"✅ Les "+o.pages+" pages de ce document ont été vérifiées sur ce téléphone.":"📄 Pages vérifiées : "+vues.join(", ")+" sur "+o.pages+". Scannez aussi les QR des autres pages."; res.insertBefore(d,res.children[1]||null); }
+    return true; }
+  if(!res.querySelector(".sqpEtat")){ res.innerHTML=""; }
+  let e=res.querySelector(".sqpEtat"); if(!e){ e=document.createElement("div"); e.className="sqpEtat"; res.appendChild(e); }
+  let h="<div class='verdict' style='background:#b35c00;font-size:1.1rem'>🟠 INCOMPLET — "+g.recus.length+" QR sur "+g.K+" scanné"+(g.recus.length>1?"s":"")+"<br><span style='font-weight:600;font-size:.95rem'>Cette page N’EST PAS encore validée. Scannez TOUS les QR de la page "+o.page+"/"+o.pages+".</span></div><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0'>";
+  for(let k=1;k<=g.K;k++){ const ok=g.recus.includes(k); h+="<span style='flex:1;min-width:70px;text-align:center;padding:10px 4px;border-radius:10px;font-weight:800;"+(ok?"background:#e9f5ee;color:#0a6b2d;border:2px solid #0a6b2d":"background:#fff;color:#8a5a00;border:2px dashed #b35c00")+"'>"+(ok?"✅":"⬜")+" Partie "+k+"</span>"; }
+  e.innerHTML=h+"</div>";
+  if(!res.querySelector(".sqpCam")){ const z=document.createElement("div"); z.className="sqpCam"; res.appendChild(z); const b=document.createElement("button"); b.className="btn or"; b.textContent="📷 Scanner les autres QR (la caméra reste ouverte)"; z.appendChild(b);
+    b.onclick=()=>{ b.remove(); sqpCamera(z,async v=>{ if(!sqpEst(v)){ return false; } return await sqpRecevoir(res,v,CFG); }); }; }
+  res.scrollIntoView({behavior:"smooth"}); return false; }
+
 /* anti-doublon : chaque téléphone qui vérifie garde la trace des documents déjà scannés */
 function sqDejaVu(data,CFG){ const m=String(data).split("\n")[0].match(/N° ([A-Z]-\d{4}-\d+)\s*$/); if(!m) return null; const num=m[1], cle=(CFG.root?CFG.root.kid:"")+"|"+num;
   let V={}; try{ V=JSON.parse(localStorage.getItem("sqvus")||"{}"); }catch(e){} const av=V[cle]||[]; const maint=new Date();
@@ -313,10 +373,11 @@ const CFG={"org":"KANTAGBA Frédéric – Concepteur d'outils numériques","chef
 (function(){ const h=document.getElementById("hd"); h.innerHTML=(CFG.logo?"<img src='"+CFG.logo+"' alt=''>":"")+"<div><h1>"+sqEsc(CFG.org)+"</h1><small>Vérification officielle des documents</small></div>";
   document.getElementById("org2").textContent=CFG.org; document.getElementById("adr").textContent=CFG.url; document.getElementById("adr2").textContent=CFG.url.replace(/^https?:\/\//,"").replace(/\/$/,""); document.getElementById("maj").textContent=CFG.v||"";
   const res=document.getElementById("res");
-  const voir=t=>sqResultat(res,sqAnalyser(t,CFG),CFG);
+  const voir=t=>{ if(sqpEst(t)) return sqpRecevoir(res,t,CFG); sqResultat(res,sqAnalyser(t,CFG),CFG); };
   sqScanner(document.getElementById("scan"),voir);
   if(CFG.annu){ const b=document.createElement("button"); b.className="btn clair"; b.textContent="📘 Voir nos comptes officiels"; b.onclick=()=>{ voir(CFG.annu); res.scrollIntoView({behavior:"smooth"}); }; document.getElementById("scan").appendChild(b); }
-  const lire=()=>{ const m=(location.hash||"").match(/^#v=(S1~.+)$/); if(m){ let p=m[1]; try{ p=decodeURIComponent(p); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} voir(p); } else if(/^#comptes/.test(location.hash||"")&&CFG.annu){ document.body.classList.add("modeComptes"); const sm=document.querySelector("#hd small"); if(sm) sm.textContent="Vérification officielle des comptes"; voir(CFG.annu); } };
+  const lire=()=>{ if(/^#p=/.test(location.hash||"")){ const u=location.href; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} voir(u); return; } const m=(location.hash||"").match(/^#v=(S1~.+)$/); if(m){ let p=m[1]; try{ p=decodeURIComponent(p); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} voir(p); } else if(/^#comptes/.test(location.hash||"")&&CFG.annu){ document.body.classList.add("modeComptes"); const sm=document.querySelector("#hd small"); if(sm) sm.textContent="Vérification officielle des comptes"; voir(CFG.annu); } };
   lire(); window.addEventListener("hashchange",lire);
 })();
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
