@@ -25,7 +25,7 @@ main{max-width:620px;margin:0 auto;padding:12px 14px 70px}
 .guide{background:#f3f7f4;border:1.5px dashed #0a6b2d;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:.95rem}.guide ol{margin:6px 0 2px 18px;padding:0}.guide li{margin:4px 0}
 .btn.petit{display:inline-block;width:auto;padding:8px 12px;font-size:.9rem;margin:4px 4px 0 0}
 label{display:block;font-weight:700;color:var(--navy);margin:9px 0 3px;font-size:.92rem}
-input,select,textarea{width:100%;padding:11px;border:1.5px solid #c9ccd6;border-radius:10px;font-size:1rem;background:#fff;font-family:inherit}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #c9ccd6;border-radius:10px;font-size:1rem;background:#fff;color:#1a1a1a;-webkit-text-fill-color:#1a1a1a;font-family:inherit}
 textarea{min-height:70px}
 .aide{font-size:.9rem;color:#444;margin:6px 0}
 .verdict{color:#fff;font-weight:800;padding:13px;border-radius:12px;margin:8px 0;font-size:1.02rem}
@@ -1635,7 +1635,29 @@ const $=i=>document.getElementById(i);
 const APP=()=>$("app");
 function el(tag,html,cls,par){ const e=document.createElement(tag); if(html!=null) e.innerHTML=html; if(cls) e.className=cls; (par||APP()).appendChild(e); return e; }
 function bouton(t,f,cls,par){ const b=el("button",null,"btn "+(cls||""),par); b.textContent=t; b.onclick=f; return b; }
-function champ(lab,par,o){ o=o||{}; el("label",sqEsc(lab),null,par); const i=document.createElement(o.multi?"textarea":"input"); if(!o.multi) i.type=o.type||"text"; if(o.ph) i.placeholder=o.ph; if(o.val!=null) i.value=o.val; if(o.mode) i.inputMode=o.mode; (par||APP()).appendChild(i); return i; }
+function champ(lab,par,o){ o=o||{}; el("label",sqEsc(lab),null,par); const i=document.createElement(o.multi?"textarea":"input"); if(!o.multi) i.type=o.type||"text"; if(o.ph) i.placeholder=o.ph; if(o.val!=null) i.value=o.val; if(o.mode) i.inputMode=o.mode; (par||APP()).appendChild(i);
+  if(o.type==="password"){ if(o.mode==="numeric") sqPave(i); else sqOeil(i); } return i; }
+/* ===== PAVÉ NUMÉRIQUE DE SceauQR pour les codes : le clavier du téléphone n’est plus utilisé (certains claviers n’écrivent rien dans les cases de code) ===== */
+const SQ_TACT=(()=>{ try{ return matchMedia("(pointer:coarse)").matches||("ontouchstart" in window); }catch(e){ return false; } })();
+let SQP=null, SQPC=null, SQPV=null, SQPT=0;
+function sqPaveMaj(){ if(!SQPV||!SQPC) return; const n=SQPC.value.length; SQPV.textContent=n?("●".repeat(n)+"  ("+n+" chiffre"+(n>1?"s":"")+")"):"Tapez le code avec ces touches"; document.querySelectorAll("input").forEach(x=>{ if(x.dataset.sqpave) x.style.boxShadow=x===SQPC?"0 0 0 3px #c9971f":""; }); }
+function sqPaveMontrer(){ const dejaVu=!!SQP&&SQP.style.display==="grid"; if(!SQP){ SQP=document.createElement("div"); SQP.id="sqPave"; SQP.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#13294b;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:6px;box-shadow:0 -4px 16px rgba(0,0,0,.3)";
+    SQPV=document.createElement("div"); SQPV.style.cssText="grid-column:1/4;color:#fff;text-align:center;font-size:1.2rem;letter-spacing:2px;padding:4px 0;min-height:1.6em"; SQP.appendChild(SQPV);
+    const t=(lab,fn,fond)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=lab; b.style.cssText="font-size:1.5rem;font-weight:800;min-height:54px;border:0;border-radius:10px;background:"+(fond||"#fff")+";color:#13294b;touch-action:manipulation"; b.addEventListener("click",ev=>{ ev.preventDefault(); if(Date.now()-SQPT<400) return; fn(); try{ navigator.vibrate&&navigator.vibrate(12); }catch(e){} }); SQP.appendChild(b); };
+    const ecrire=d=>{ if(!SQPC) return; if(SQPC.value.length<12) SQPC.value+=d; SQPC.dispatchEvent(new Event("input",{bubbles:true})); sqPaveMaj(); };
+    ["1","2","3","4","5","6","7","8","9"].forEach(d=>t(d,()=>ecrire(d)));
+    t("⌫",()=>{ if(!SQPC) return; SQPC.value=SQPC.value.slice(0,-1); SQPC.dispatchEvent(new Event("input",{bubbles:true})); sqPaveMaj(); },"#e9ecf2");
+    t("0",()=>ecrire("0"));
+    t("✓",()=>{ const L=[...document.querySelectorAll("input")].filter(x=>x.dataset.sqpave&&x.offsetParent!==null), k=L.indexOf(SQPC); if(k>=0&&k<L.length-1&&!L[k+1].value){ SQPC=L[k+1]; SQPC.scrollIntoView({block:"center"}); sqPaveMaj(); return; } sqPaveCacher(); },"#c9971f");
+    document.body.appendChild(SQP); }
+  if(!dejaVu) SQPT=Date.now(); SQP.style.display="grid"; document.body.style.paddingBottom="300px"; sqPaveMaj(); try{ SQPC.scrollIntoView({block:"center"}); }catch(e){} }
+function sqPaveCacher(){ if(SQP) SQP.style.display="none"; document.body.style.paddingBottom=""; SQPC=null; sqPaveMaj(); document.querySelectorAll("input").forEach(x=>{ if(x.dataset.sqpave) x.style.boxShadow=""; }); }
+function sqPave(i){ i.dataset.sqpave="1"; i.style.color="#13294b"; i.style.webkitTextFillColor="#13294b"; if(!SQ_TACT) return; i.readOnly=true; i.setAttribute("inputmode","none"); i.style.caretColor="transparent";
+  const ouvrir=()=>{ SQPC=i; sqPaveMontrer(); }; i.addEventListener("pointerdown",ouvrir); i.addEventListener("focus",ouvrir);
+  const ob=new MutationObserver(()=>{ if(!document.body.contains(i)){ ob.disconnect(); if(SQPC===i) sqPaveCacher(); } }); ob.observe(document.body,{childList:true,subtree:true}); }
+/* codes avec lettres (code de secours) : bouton pour voir ce qu’on tape */
+function sqOeil(i){ i.style.color="#13294b"; i.style.webkitTextFillColor="#13294b"; const b=document.createElement("button"); b.type="button"; b.textContent="👁 Voir ce que je tape"; b.style.cssText="margin:4px 0 0;padding:6px 10px;border-radius:8px;border:1px solid #c9ccd6;background:#fff;color:#13294b;font-size:.85rem";
+  b.onclick=()=>{ i.type=i.type==="password"?"text":"password"; b.textContent=i.type==="password"?"👁 Voir ce que je tape":"🙈 Cacher"; }; i.insertAdjacentElement("afterend",b); }
 function carte(titre){ const c=el("div",null,"carte"); if(titre) el("h2",titre,null,c); return c; }
 function enTete(){ const h=$("hd"); h.innerHTML=(CFG&&CFG.logo?"<img src='"+CFG.logo+"' alt=''>":"")+"<div><h1>"+sqEsc(CFG?CFG.org:"SceauQR")+"</h1><small>"+(MOI?sqEsc(MOI.n)+" – "+sqEsc(MOI.f):"Documents infalsifiables par QR signé")+"</small></div>"; }
 const pinH=p=>sgB64(sgSha(sgU8("sq|"+p+"|"+(MOI&&MOI.K?MOI.K.kid:"")))).slice(0,22); /* ancien contrôle (versions ≤ 2.2), seulement pour la migration */
@@ -2496,7 +2518,7 @@ function analyseQR(){ nouvelEcran(); retour(()=>CFG&&MOI&&sessionStorage.getItem
 
 document.addEventListener("DOMContentLoaded",demarrer);
 /* 3.1 : application installable + version visible */
-const SQ_VERSION="SceauQR 3.1 – 09/12/2026";
+const SQ_VERSION="SceauQR 3.2 – 10/12/2026";
 let sqInstall=null; window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); sqInstall=e; sqBoutonInstall(); });
 function sqBoutonInstall(){ if(!sqInstall||document.getElementById("sqInst")) return; const b=document.createElement("button"); b.id="sqInst"; b.textContent="📲 Installer SceauQR sur ce téléphone"; b.style.cssText="position:fixed;left:12px;right:12px;bottom:34px;z-index:9999;padding:13px;border-radius:12px;border:0;background:#c9971f;color:#13294b;font-weight:800;font-size:1rem;box-shadow:0 4px 14px rgba(0,0,0,.25)";
   b.onclick=async()=>{ try{ sqInstall.prompt(); await sqInstall.userChoice; }catch(e){} sqInstall=null; b.remove(); }; document.body.appendChild(b); }
