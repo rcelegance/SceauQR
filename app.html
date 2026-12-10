@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#13294b"><title>SceauQR – documents infalsifiables</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>:root{--navy:#13294b;--or:#c9971f;--pale:#fbf6e9;--gris:#d9dce3}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8f7f3;color:#1a1a1a;font-size:16px;line-height:1.4}
@@ -2494,5 +2495,13 @@ function analyseQR(){ nouvelEcran(); retour(()=>CFG&&MOI&&sessionStorage.getItem
     el("p","Nombre de caractères : "+String(txt).length,"aide",res); res.scrollIntoView({behavior:"smooth"}); }); }
 
 document.addEventListener("DOMContentLoaded",demarrer);
+/* 3.1 : application installable + version visible */
+const SQ_VERSION="SceauQR 3.1 – 09/12/2026";
+let sqInstall=null; window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); sqInstall=e; sqBoutonInstall(); });
+function sqBoutonInstall(){ if(!sqInstall||document.getElementById("sqInst")) return; const b=document.createElement("button"); b.id="sqInst"; b.textContent="📲 Installer SceauQR sur ce téléphone"; b.style.cssText="position:fixed;left:12px;right:12px;bottom:34px;z-index:9999;padding:13px;border-radius:12px;border:0;background:#c9971f;color:#13294b;font-weight:800;font-size:1rem;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+  b.onclick=async()=>{ try{ sqInstall.prompt(); await sqInstall.userChoice; }catch(e){} sqInstall=null; b.remove(); }; document.body.appendChild(b); }
+window.addEventListener("appinstalled",()=>{ const b=document.getElementById("sqInst"); if(b) b.remove(); });
+document.addEventListener("DOMContentLoaded",()=>{ const v=document.createElement("div"); v.id="sqVer"; v.textContent=SQ_VERSION; v.style.cssText="position:fixed;left:0;right:0;bottom:0;text-align:center;font-size:.72rem;color:#6b7280;background:rgba(248,247,243,.92);padding:3px 0;z-index:9998"; document.body.appendChild(v);
+  if("serviceWorker" in navigator&&/^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{}); });
 
 </script></body></html>
