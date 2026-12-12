@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vérification des documents – KANTAGBA Frédéric – Concepteur d'outils numériques</title>
+<style>:root{--navy:#13294b;--or:#c9971f;--pale:#fbf6e9;--gris:#d9dce3}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f8f7f3;color:#1a1a1a;font-size:16px;line-height:1.4}
+header{background:var(--navy);color:#fff;padding:14px 16px;border-bottom:4px solid var(--or);display:flex;align-items:center;gap:10px}
+header img{max-height:44px;max-width:70px;background:#fff;border-radius:8px;padding:3px}
+header h1{font-size:1.15rem;margin:0}
+header small{display:block;color:#e9d9a8;font-size:.8rem}
+main{max-width:620px;margin:0 auto;padding:12px 14px 70px}
+.carte{background:#fff;border:1px solid var(--gris);border-top:4px solid var(--or);border-radius:14px;padding:12px 14px;margin:10px 0}
+.carte h2{font-size:1.05rem;color:var(--navy);margin:2px 0 8px}
+.btn{display:block;width:100%;margin:7px 0;padding:13px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-size:1rem;font-weight:700}
+.btn.or{background:var(--or);color:#13294b}
+.btn.clair{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.btn.rouge{background:#b00020}
+.btn.petit{display:inline-block;width:auto;padding:8px 12px;font-size:.9rem;margin:4px 4px 0 0}
+label{display:block;font-weight:700;color:var(--navy);margin:9px 0 3px;font-size:.92rem}
+input,select,textarea{width:100%;padding:11px;border:1.5px solid #c9ccd6;border-radius:10px;font-size:1rem;background:#fff;font-family:inherit}
+textarea{min-height:70px}
+.aide{font-size:.9rem;color:#444;margin:6px 0}
+.verdict{color:#fff;font-weight:800;padding:13px;border-radius:12px;margin:8px 0;font-size:1.02rem}
+.contenu{white-space:pre-wrap;background:#fff;border:1px solid var(--gris);border-radius:10px;padding:10px;font-size:.95rem}
+video.sqVid{width:100%;border-radius:12px;border:3px solid var(--or);background:#000}
+.ligne{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:20px;background:var(--pale);color:#7a5a00;font-weight:700}
+.cache{display:none}
+.pied{text-align:center;font-size:.75rem;color:#777;margin-top:24px}
+.code{font-family:monospace;font-size:.8rem;word-break:break-all;background:#f3f4f7;padding:8px;border-radius:8px}
+.diapo{min-height:58vh;display:flex;flex-direction:column;justify-content:center}
+.diapo h2{font-size:1.4rem}
+.diapo p{font-size:1.08rem}
+.annuCourt .acOk{background:#0f7a3a;color:#fff;border-radius:16px;padding:14px 16px;font-weight:800;font-size:1.2rem;display:flex;gap:10px;align-items:center;margin:4px 0 10px}.annuCourt .acOk span{font-size:1.9rem}.annuCourt .acOk small{display:block;font-weight:500;font-size:.82rem;opacity:.92;margin-top:2px}
+.annuCourt .acT{font-weight:800;font-size:1rem;color:#13294b;margin:4px 2px 8px}.annuCourt .acC{background:#fff;border-radius:14px;padding:11px 12px;border:1px solid #e2e4ea;display:flex;gap:12px;align-items:center;margin-bottom:9px}
+.annuCourt .acI{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex:none}.annuCourt .acL{font-size:.78rem;color:#5b6478;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.annuCourt .acV{font-size:1.3rem;font-weight:800;letter-spacing:.4px;color:#13294b;word-break:break-word}.annuCourt .acN{font-size:.8rem;color:#5b6478;margin-top:1px}
+.annuCourt .acW{display:block;text-align:center;background:#25d366;color:#fff;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;margin:-2px 0 10px}
+.annuCourt .acKo{background:#fdecec;border:2px solid #c62828;color:#8e1515;border-radius:14px;padding:11px 13px;font-weight:700;margin:4px 0 10px}.annuCourt .acKo span{display:block;font-weight:500;font-size:.86rem;color:#5a1a1a;margin-top:3px}
+details.acPlus{background:#fff;border:1px solid #e2e4ea;border-radius:12px;padding:10px 12px;margin:6px 0}details.acPlus summary{font-weight:700;color:#13294b}.sqCat{display:inline-block;font-style:normal;font-weight:800;font-size:.72rem;letter-spacing:.6px;color:#fff;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}.sqReg{border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:.92rem;line-height:1.35}.sqReg.ok{background:#e9f5ee;border:1.5px solid #0b6b34}.sqReg.ko{background:#fdecee;border:1.5px solid #b00020}.sqReg.att{background:#fff6e5;border:1.5px solid #c98a00}.sqReg small{color:#4a4f57}.sqM{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#13294b,#1d3a66);color:#fff;border:2px solid #c9971f;border-radius:16px;padding:10px 14px;margin:6px 0 10px}.sqM svg{width:54px;height:54px;flex:none}.sqM b{display:block;font-size:1.15rem;letter-spacing:.2px}.sqM b span{color:#e3b23c}.sqM small{display:block;color:#e9d9a8;font-size:.78rem;margin-top:2px}.sqMko{background:#fff;color:#8e1515;border:2px dashed #c62828}.sqMko small{color:#5a1a1a}.sqMko svg{width:40px;height:40px;opacity:.9}
+body.modeComptes #intro,body.modeComptes #intro2,body.modeComptes #scan,body.modeComptes #reco{display:none}body.modeComptes #adrC{display:block!important}
+</style></head>
+<body>
+<header id="hd"></header>
+<main>
+<div class="carte"><h2 id="intro">🔍 Vérifier un document</h2>
+<p class="aide" id="intro2">Scannez le QR code imprimé sur le document. Cette page dit s’il est <b>authentique</b>, <b>modifié</b> ou <b>faux</b>, et montre ce qui a réellement été signé.</p>
+<div id="res"></div><div id="scan"></div></div>
+<p class="aide" id="adrC" style="display:none;text-align:center;margin-top:14px">Seule adresse officielle de vérification :<br><b id="adr2"></b><br>Une autre adresse = un faux QR.</p>
+<div class="carte" id="reco"><h2>Comment reconnaître cette page</h2>
+<p class="aide">La seule page officielle de vérification de <b id="org2"></b> est :<br><b id="adr"></b><br>Si un QR vous envoie vers une autre adresse, même ressemblante, le document est faux.</p></div>
+<p class="pied">Page de vérification mise à jour le <span id="maj"></span> · Protégé par <b>Sceau<span style='color:#c9971f'>QR</span></b> · Créé au Burkina Faso · signature numérique ECDSA P-256</p>
+</main>
+<script>
+/* ===== SIGNATURE NUMÉRIQUE (ECDSA P-256, synchrone) ===== */
+const SG_P=0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn, SG_N=0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+  SG_GX=0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n, SG_GY=0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n;
+const sgMod=(a,m)=>{ const r=a%m; return r<0n?r+m:r; };
+function sgInv(a,m){ let [o,r]=[sgMod(a,m),m], [x0,x1]=[1n,0n]; while(r){ const q=o/r; [o,r]=[r,o-q*r]; [x0,x1]=[x1,x0-q*x1]; } return sgMod(x0,m); }
+/* points en coordonnées jacobiennes (X,Y,Z) */
+function sgDbl(P){ if(!P||P[1]===0n) return null; const [X,Y,Z]=P, p=SG_P; const YY=Y*Y%p, S=4n*X*YY%p, ZZ=Z*Z%p, M=sgMod(3n*(X-ZZ)*(X+ZZ),p); const X3=sgMod(M*M-2n*S,p); const Y3=sgMod(M*(S-X3)-8n*YY*YY,p); const Z3=2n*Y*Z%p; return [X3,Y3,Z3]; }
+function sgAdd(P,Q){ if(!P) return Q; if(!Q) return P; const p=SG_P; const [X1,Y1,Z1]=P, [X2,Y2,Z2]=Q; const Z1Z1=Z1*Z1%p, Z2Z2=Z2*Z2%p; const U1=X1*Z2Z2%p, U2=X2*Z1Z1%p, S1=Y1*Z2%p*Z2Z2%p, S2=Y2*Z1%p*Z1Z1%p;
+  if(U1===U2){ if(S1!==S2) return null; return sgDbl(P); } const H=sgMod(U2-U1,p), R=sgMod(S2-S1,p), HH=H*H%p, HHH=H*HH%p, V=U1*HH%p; const X3=sgMod(R*R-HHH-2n*V,p); const Y3=sgMod(R*(V-X3)-S1*HHH,p); const Z3=Z1*Z2%p*H%p; return [X3,Y3,Z3]; }
+function sgMul(k,P){ let R=null, A=P; while(k>0n){ if(k&1n) R=sgAdd(R,A); A=sgDbl(A); k>>=1n; } return R; }
+function sgAff(P){ const zi=sgInv(P[2],SG_P), z2=zi*zi%SG_P; return [P[0]*z2%SG_P, P[1]*z2%SG_P*zi%SG_P]; }
+/* SHA-256 synchrone */
+const SG_K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sgSha(bytes){ const l=bytes.length, nb=((l+9+63)>>6)<<6, b=new Uint8Array(nb); b.set(bytes); b[l]=0x80; const bl=l*8; for(let i=0;i<8;i++) b[nb-1-i]=Math.floor(bl/Math.pow(2,8*i))&255;
+  const H=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), W=new Uint32Array(64); const ro=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<nb;o+=64){ for(let i=0;i<16;i++) W[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+    for(let i=16;i<64;i++){ const s0=ro(W[i-15],7)^ro(W[i-15],18)^(W[i-15]>>>3), s1=ro(W[i-2],17)^ro(W[i-2],19)^(W[i-2]>>>10); W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0; }
+    let [a,bb,c,d,e,f,g,h]=H; for(let i=0;i<64;i++){ const S1=ro(e,6)^ro(e,11)^ro(e,25), ch=(e&f)^(~e&g), t1=(h+S1+ch+SG_K[i]+W[i])>>>0, S0=ro(a,2)^ro(a,13)^ro(a,22), mj=(a&bb)^(a&c)^(bb&c), t2=(S0+mj)>>>0; h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=bb; bb=a; a=(t1+t2)>>>0; }
+    H[0]+=a; H[1]+=bb; H[2]+=c; H[3]+=d; H[4]+=e; H[5]+=f; H[6]+=g; H[7]+=h; }
+  const out=new Uint8Array(32); for(let i=0;i<8;i++){ out[4*i]=H[i]>>>24; out[4*i+1]=(H[i]>>>16)&255; out[4*i+2]=(H[i]>>>8)&255; out[4*i+3]=H[i]&255; } return out; }
+const sgU8=s=>new TextEncoder().encode(s);
+const sgB2I=b=>{ let x=0n; for(const v of b) x=(x<<8n)|BigInt(v); return x; };
+const sgI2B=(x,n)=>{ const b=new Uint8Array(n); for(let i=n-1;i>=0;i--){ b[i]=Number(x&255n); x>>=8n; } return b; };
+const sgB64=b=>{ let s=""; for(const v of b) s+=String.fromCharCode(v); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); };
+const sgUnB64=s=>{ s=String(s).replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; const t=atob(s), b=new Uint8Array(t.length); for(let i=0;i<t.length;i++) b[i]=t.charCodeAt(i); return b; };
+function sgRand(){ const b=new Uint8Array(40); crypto.getRandomValues(b); return sgMod(sgB2I(b),SG_N-1n)+1n; }
+/* clé : {d,x,y,kid} en base64url */
+function sgNouvelle(){ const d=sgRand(), Q=sgAff(sgMul(d,[SG_GX,SG_GY,1n])); const x=sgB64(sgI2B(Q[0],32)), y=sgB64(sgI2B(Q[1],32)); return {d:sgB64(sgI2B(d,32)),x,y,kid:sgKid(x,y)}; }
+const sgKid=(x,y)=>sgB64(sgSha(sgU8(x+"."+y))).slice(0,12);
+/* signer un texte : 64 octets r||s (format WebCrypto) */
+function sgSigner(cle,txt){ const d=sgB2I(sgUnB64(cle.d)), z=sgB2I(sgSha(sgU8(txt)));
+  for(;;){ const k=sgRand(); const R=sgAff(sgMul(k,[SG_GX,SG_GY,1n])); const r=sgMod(R[0],SG_N); if(!r) continue; const s=sgMod(sgInv(k,SG_N)*(z+r*d),SG_N); if(!s) continue; const o=new Uint8Array(64); o.set(sgI2B(r,32)); o.set(sgI2B(s,32),32); return sgB64(o); } }
+/* vérifier (WebCrypto) */
+async function sgVerif(x,y,txt,sig){ try{ const k=await crypto.subtle.importKey("jwk",{kty:"EC",crv:"P-256",x,y,ext:true},{name:"ECDSA",namedCurve:"P-256"},false,["verify"]); return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,sgUnB64(sig),sgU8(txt)); }catch(e){ return false; } }
+
+const LZA="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function lzC(s){ const H=Object.prototype.hasOwnProperty; const dict={}, cre={}; let c,wc,w="",enl=2,size=3,nb=2,out=[],val=0,pos=0;
+  const bit=b=>{ val=(val<<1)|b; if(pos===5){ pos=0; out.push(LZA[val]); val=0; } else pos++; };
+  const put=(x,n)=>{ for(let k=0;k<n;k++){ bit(x&1); x>>=1; } };
+  const emitW=()=>{ if(H.call(cre,w)){ const cc=w.charCodeAt(0); if(cc<256){ put(0,nb); put(cc,8); } else { put(1,nb); put(cc,16); } if(--enl===0){ enl=1<<nb; nb++; } delete cre[w]; } else put(dict[w],nb); if(--enl===0){ enl=1<<nb; nb++; } };
+  for(let i=0;i<s.length;i++){ c=s.charAt(i); if(!H.call(dict,c)){ dict[c]=size++; cre[c]=true; } wc=w+c; if(H.call(dict,wc)) w=wc; else { emitW(); dict[wc]=size++; w=c; } }
+  if(w!=="") emitW(); put(2,nb); while(true){ val=(val<<1); if(pos===5){ out.push(LZA[val]); break; } else pos++; } return out.join(""); }
+function lzD(z){ const R={}; for(let i=0;i<64;i++) R[LZA[i]]=i; const L=z.length; let idx=0,val=R[z[0]],pos=32;
+  const rd=n=>{ let r=0,q=1; for(let k=0;k<n;k++){ const b=val&pos; pos>>=1; if(pos===0){ pos=32; idx++; val=idx<L?R[z[idx]]:0; } r|=(b?1:0)*q; q<<=1; } return r; };
+  const dic=[0,1,2]; let enl=4,size=4,nb=3,w,c,entry,res=[]; let n=rd(2); if(n===0) c=String.fromCharCode(rd(8)); else if(n===1) c=String.fromCharCode(rd(16)); else return "";
+  dic[3]=c; w=c; res.push(c);
+  while(true){ if(idx>L) return null; let k=rd(nb);
+    if(k===0){ dic[size++]=String.fromCharCode(rd(8)); k=size-1; enl--; } else if(k===1){ dic[size++]=String.fromCharCode(rd(16)); k=size-1; enl--; } else if(k===2) return res.join("");
+    if(enl===0){ enl=1<<nb; nb++; }
+    if(dic[k]!==undefined) entry=dic[k]; else if(k===size) entry=w+w.charAt(0); else return null;
+    res.push(entry); dic[size++]=w+entry.charAt(0); enl--; w=entry; if(enl===0){ enl=1<<nb; nb++; } } }
+/* ===== KOASAFANDE – cœur commun (application et page de vérification) ===== */
+const sqJ=o=>sgB64(sgU8(JSON.stringify(o)));
+const sqUnJ=t=>JSON.parse(new TextDecoder().decode(sgUnB64(t)));
+const sqEsc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* vérification ECDSA P-256 sans WebCrypto (marche aussi hors connexion sécurisée) */
+function sqVerif(x,y,txt,sig){ try{ const b=sgUnB64(sig); if(b.length!==64) return false; const r=sgB2I(b.slice(0,32)), s=sgB2I(b.slice(32)); if(r<=0n||r>=SG_N||s<=0n||s>=SG_N) return false;
+    const Qx=sgB2I(sgUnB64(x)), Qy=sgB2I(sgUnB64(y)); if(sgMod(Qy*Qy-(Qx*Qx*Qx-3n*Qx+0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn),SG_P)!==0n) return false;
+    const z=sgB2I(sgSha(sgU8(txt))), w=sgInv(s,SG_N), u1=z*w%SG_N, u2=r*w%SG_N; const R=sgAdd(sgMul(u1,[SG_GX,SG_GY,1n]),sgMul(u2,[Qx,Qy,1n])); if(!R) return false; return sgMod(sgAff(R)[0],SG_N)===r; }catch(e){ return false; } }
+/* certificat d’agent : "A1." + données + "." + signature du chef */
+function sqCertFaire(rootK,ag){ const t="A1."+sqJ({k:ag.kid,x:ag.x,y:ag.y,n:ag.n,f:ag.f,d:ag.d||sqAuj()}); return t+"."+sgSigner(rootK,t); }
+function sqCertLire(c){ const m=String(c||"").match(/^(A1\.[A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/); if(!m) return null; try{ return {t:m[1],sig:m[2],pl:sqUnJ(m[1].slice(3))}; }catch(e){ return null; } }
+const sqAuj=()=>{ const d=new Date(); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear(); };
+/* message signé : lié à l’organisation (clé du chef) et au signataire */
+const sqMsg=(rootKid,qui,data)=>"S1|"+rootKid+"|"+qui+"|"+data;
+function sqSignerDoc(CFG,moi,data){ const cert=moi.role==="chef"?"C":moi.cert; const qui=moi.role==="chef"?"C":moi.K.kid; const sig=sgSigner(moi.K,sqMsg(CFG.root.kid,qui,data)); return "S1~"+cert+"~"+sig+"~"+lzC(data); }
+const sqLien=(CFG,payload)=>CFG.url+"#v="+payload;
+/* analyse d’un texte de QR → {etat, titre, data, signataire, ...} */
+function sqPhH(t){ return [...sgSha(sgU8(String(t)))].map(v=>v.toString(16).padStart(2,"0")).join("").slice(0,16).toUpperCase(); } function sqAnalyser(txt,CFG){ const t=String(txt||"").trim(); const R=o=>Object.assign({etat:"faux",data:"",brut:t},o);
+  if(!t) return R({titre:"❌ Aucun QR lu."});
+  let payload=null;
+  if(/^S1~/.test(t)) payload=t;
+  else { let u=null; try{ if(/^[a-z][a-z0-9+.-]*:/i.test(t)) u=new URL(t); }catch(e){}
+    if(!u) return R({titre:"❌ PAS UN DOCUMENT SIGNÉ : ce QR contient seulement du texte. N’importe qui peut écrire ce texte et en faire un QR : il ne prouve rien."});
+    const base=String(t).split("#")[0], m=(u.hash||"").match(/^#v=(S1~.+)$/);
+    const memeAdresse=base===CFG.url||base===CFG.url.replace(/index\.html$/,"")||base+"index.html"===CFG.url;
+    if(!memeAdresse) return R({titre:"❌ "+(m?"FAUX – IMITATION : ce QR imite un document signé, mais il mène vers « "+u.hostname+" ».":"PAS UN DOCUMENT DE "+CFG.org.toUpperCase()+" : ce QR mène vers « "+u.hostname+" ».")+" La seule page officielle est "+CFG.url+". N’y tapez aucun code."});
+    if(!m) return R({etat:"vide",titre:"⚠️ Ce QR ouvre la page officielle, mais il ne contient aucun document signé."});
+    payload=decodeURIComponent(m[1]); }
+  const p=payload.split("~"); let PHO=""; if(p.length===5){ PHO=p.pop(); } if(p.length!==4) return R({titre:"❌ Ce code est abîmé ou incomplet."});
+  let data=""; try{ data=lzD(p[3])||""; }catch(e){} if(!data) return R({titre:"❌ Ce code est abîmé ou incomplet."});
+  let signe, qui;
+  if(p[1]==="C"){ signe={x:CFG.root.x,y:CFG.root.y,n:CFG.chef.n,f:CFG.chef.f,k:CFG.root.kid}; qui="C"; }
+  else { const c=sqCertLire(p[1]); if(!c||!sqVerif(CFG.root.x,CFG.root.y,c.t,c.sig)) return R({data,titre:"❌ FAUX : le signataire n’est pas reconnu par "+CFG.org+"."}); signe=c.pl; qui=c.pl.k; }
+  if(!sqVerif(signe.x,signe.y,sqMsg(CFG.root.kid,qui,data),p[2])) return R({data,etat:"mod",titre:"❌ DOCUMENT MODIFIÉ OU FAUX : la signature ne correspond pas à ce contenu."});
+  const rv=(CFG.rev||[]).find(r=>r.k===signe.k);
+  if(rv) return R({data,etat:"retire",signe,titre:"⚠️ Signature juste, mais ce signataire a été retiré le "+rv.d+". Demandez une confirmation à "+CFG.org+"."});
+  const phm=data.match(/\nPhoto du titulaire : #([0-9A-F]{16})/); if(phm&&(!PHO||sqPhH(PHO)!==phm[1])) return R({data,etat:"mod",signe,titre:"❌ PHOTO CHANGÉE OU ABSENTE : la photo ne correspond pas au document signé."}); return R({data,etat:"ok",signe,photo:phm?PHO:"",titre:"✅ DOCUMENT AUTHENTIQUE : le contenu ci-dessous est bien celui qui a été signé."}); }
+/* empreinte d’un fichier (SHA-256, 16 premiers caractères) */
+async function sqEmpreinte(file){ const b=new Uint8Array(await file.arrayBuffer()); let h=null; try{ if(crypto.subtle) h=new Uint8Array(await crypto.subtle.digest("SHA-256",b)); }catch(e){} if(!h) h=sgSha(b); return [...h].map(v=>v.toString(16).padStart(2,"0")).join("").slice(0,16).toUpperCase(); }
+/* lecture de QR (lecteur intégré de Chrome) */
+async function sqDetecter(src){ if(!("BarcodeDetector" in window)) return null; try{ const d=new BarcodeDetector({formats:["qr_code"]}); const r=await d.detect(src); return r&&r[0]?r[0].rawValue:""; }catch(e){ return null; } }
+let SQ_FLUX=null, SQ_TOUR=0;
+function sqStop(){ clearTimeout(SQ_TOUR); if(SQ_FLUX){ try{ SQ_FLUX.getTracks().forEach(t=>t.stop()); }catch(e){} SQ_FLUX=null; } document.querySelectorAll("video.sqVid").forEach(v=>{ v.srcObject=null; v.hidden=true; }); }
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) sqStop(); });
+/* bloc « scanner » réutilisable : appelle cb(texte) */
+function sqScanner(z,cb,info){ const vid=document.createElement("video"); vid.className="sqVid"; vid.setAttribute("playsinline",""); vid.muted=true; vid.hidden=true; z.appendChild(vid);
+  const msg=document.createElement("p"); msg.className="aide"; z.appendChild(msg);
+  const b1=document.createElement("button"); b1.className="btn or"; b1.textContent="📷 Scanner le QR code"; z.appendChild(b1);
+  b1.onclick=async()=>{ if(!("BarcodeDetector" in window)){ msg.textContent="Ce téléphone ne lit pas les QR ici : visez le QR avec l’appareil photo du téléphone (ou Google Lens), ou collez le texte plus bas."; return; }
+    try{ SQ_FLUX=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }catch(e){ msg.textContent="Appareil photo refusé ou indisponible : utilisez « Photo du QR » ou collez le texte."; return; }
+    vid.srcObject=SQ_FLUX; vid.hidden=false; try{ await vid.play(); }catch(e){} msg.textContent="Visez le QR code, bien en face, à 15–20 cm…";
+    const tour=async()=>{ if(!SQ_FLUX) return; const v=await sqDetecter(vid); if(v){ try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){} sqStop(); msg.textContent=""; cb(v); return; } SQ_TOUR=setTimeout(tour,300); }; tour(); };
+  const fi=document.createElement("input"); fi.type="file"; fi.accept="image/*"; fi.hidden=true; z.appendChild(fi);
+  const b2=document.createElement("button"); b2.className="btn"; b2.textContent="🖼️ Photo du QR (galerie)"; z.appendChild(b2); b2.onclick=()=>fi.click();
+  fi.onchange=async()=>{ const f=fi.files&&fi.files[0]; fi.value=""; if(!f) return; sqStop(); let bm=null; try{ bm=await createImageBitmap(f); }catch(e){} const v=bm?await sqDetecter(bm):null;
+    if(v===null){ msg.textContent="Ce téléphone ne lit pas les QR ici : utilisez l’appareil photo du téléphone, puis collez le lien."; return; } if(!v){ msg.textContent="Aucun QR trouvé : reprenez la photo plus nette."; return; } cb(v); };
+  const ta=document.createElement("textarea"); ta.rows=2; ta.placeholder="Ou collez ici le lien / le texte du QR"; z.appendChild(ta);
+  const b3=document.createElement("button"); b3.className="btn clair"; b3.textContent="Vérifier ce texte"; z.appendChild(b3); b3.onclick=()=>{ if(ta.value.trim()) cb(ta.value.trim()); };
+}
+/* affichage du résultat */
+function sqGuideAnnu(data,ok){ const V={}; String(data).split("\n").forEach(l=>{ const i=l.indexOf(" : "); if(i>0) V[l.slice(0,i)]=l.slice(i+3); }); const org=V["Organisation"]||"l’organisation";
+  const d=document.createElement("div"); d.className="carte"; d.style.borderTop="4px solid #0a6b2d"; const Q=x=>"« <b>"+sqEsc(x)+"</b> »"; let h="";
+  if(!ok){ d.style.borderTop="4px solid #b00020"; d.innerHTML="<h2>⚠️ Ne vous fiez pas à cette liste</h2><p class='aide'>Ce document n’est pas authentique : les comptes qu’il donne peuvent être faux.</p>"; return d; }
+  h+="<h2>🔎 La page que vous regardez est-elle la vraie ?</h2><p class='aide'>Vérifiez chaque point. <b>Si un seul diffère, c’est un faux compte.</b></p>";
+  const fb=V["Page Facebook – nom exact"];
+  if(fb||V["Page Facebook – adresse"]){ h+="<h3>📘 Page Facebook</h3><ol>"; if(fb) h+="<li>Le nom de la page doit être exactement "+Q(fb)+".</li>";
+    if(V["Page Facebook – adresse"]) h+="<li>Sur la page, touchez <b>⋯</b> puis <b>Copier le lien</b>, et collez-le (par exemple dans la case ci-dessous). Le lien doit contenir "+Q(V["Page Facebook – adresse"])+".</li>";
+    if(V["Page Facebook – créée le"]) h+="<li>Sur la page, ouvrez <b>À propos</b> (ou le menu <b>⋯</b>) puis <b>Transparence de la Page</b>. La date de création doit être "+Q(V["Page Facebook – créée le"])+". Regardez aussi l’<b>historique des noms</b> : une page qui a changé de nom ou qui est récente est suspecte.</li>";
+    if(V["Page Facebook – badge bleu"]==="Oui") h+="<li>Le <b>badge bleu</b> doit être juste après le nom, dans le texte du nom. Un badge dessiné dans la photo de profil ne compte pas.</li>";
+    if(V["Page Facebook – badge bleu"]==="Non") h+="<li>La vraie page <b>n’a pas de badge bleu</b>. Une page « certifiée » à ce nom est une imitation.</li>";
+    h+="</ol>"; }
+  if(V["WhatsApp officiel"]) h+="<h3>💬 WhatsApp</h3><p>Le numéro doit être exactement "+Q(V["WhatsApp officiel"])+". Dans la discussion, touchez le nom en haut de l’écran pour voir le numéro. Un nom et une photo se copient, un numéro non.</p>";
+  if(V["Site web officiel"]) h+="<h3>🌐 Site web</h3><p>La barre d’adresse doit montrer exactement "+Q(V["Site web officiel"])+". Méfiez-vous d’une lettre changée ou d’une autre fin (.com au lieu de .bf…).</p>";
+  if(V["E-mail officiel"]) h+="<h3>📧 E-mail</h3><p>L’adresse doit être exactement "+Q(V["E-mail officiel"])+", lettre par lettre, surtout après le @.</p>";
+  if(V["Autres comptes (TikTok, YouTube…)"]) h+="<h3>📱 Autres comptes</h3><p>"+V["Autres comptes (TikTok, YouTube…)"].split(" | ").map(sqEsc).join("<br>")+"</p>";
+  h+="<p class='aide'><b>Faux compte ?</b> Ne payez rien, ne donnez aucun code, et prévenez "+sqEsc(org)+" par un des comptes officiels ci-dessus.</p>";
+  if(V["Page Facebook – adresse"]){ h+="<label>Collez ici le lien de la page que vous regardez</label><input class='annuIn' placeholder='https://www.facebook.com/…'><div class='annuRes'></div>"; }
+  d.innerHTML=h; const inp=d.querySelector(".annuIn");
+  if(inp){ const norm=x=>String(x).toLowerCase().replace(/^https?:\/\//,"").replace(/^(www\.|m\.|web\.|mobile\.)/,"").replace(/\?.*$/,"").replace(/\/+$/,""); const r=d.querySelector(".annuRes");
+    inp.oninput=()=>{ const a=norm(inp.value), b=norm(V["Page Facebook – adresse"]); if(!a){ r.innerHTML=""; return; } const okL=a===b||a.indexOf(b)===0&&/^[\/?]?$/.test(a.slice(b.length,b.length+1));
+      r.innerHTML="<div class='verdict' style='background:"+(okL?"#0a6b2d":"#b00020")+"'>"+(okL?"✅ C’est bien l’adresse de la vraie page.":"❌ Ce n’est PAS l’adresse de la vraie page.")+"</div>"; }; }
+  return d; }
+function sqCourtAnnu(data){ const V={}; String(data).split("\n").forEach(l=>{ const i=l.indexOf(" : "); if(i>0) V[l.slice(0,i)]=l.slice(i+3); });
+  const d=document.createElement("div"); d.className="annuCourt"; const E=sqEsc; const sg=V["Signataires affichés"]||V["Signé par"]||""; let h="", n=0;
+  h+="<div class='acOk'><span>✅</span><div>Vous êtes sur la vraie page"+(sg?"<small>Signée par "+E(sg)+"</small>":"")+"</div></div>";
+  const pts=[]; const wa=V["WhatsApp officiel"], om=V["Numéro de dépôt d’argent"], omn=V["Nom affiché au dépôt"], fb=V["Page Facebook – nom exact"];
+  if(wa) pts.push(["💬","#e7f8ee","WhatsApp qui vous écrit",wa,"Touchez le nom en haut de la discussion pour voir le numéro.",1]);
+  if(om) pts.push(["💰","#fff3e0","Numéro de dépôt d’argent",om,(omn?"Nom qui s’affiche : <b>"+E(omn)+"</b><br>":"")+"Nous n’utilisons aucun autre numéro pour l’argent."]);
+  if(fb) pts.push(["📘","#e8f0fe","Page Facebook",fb+(V["Page Facebook – badge bleu"]==="Oui"?" ☑️":""),V["Page Facebook – badge bleu"]==="Oui"?"Badge bleu dans le nom, pas dans la photo.":"Le nom doit être exactement celui-ci."]);
+  if(pts.length) h+="<div class='acT'>Avant de payer, vérifiez "+(pts.length>1?"ces "+pts.length+" points":"ce point")+" :</div>";
+  pts.forEach(([ic,bg,lab,val,note,wab])=>{ n++; h+="<div class='acC'><div class='acI' style='background:"+bg+"'>"+ic+"</div><div><div class='acL'>"+(pts.length>1?n+". ":"")+E(lab)+"</div><div class='acV'>"+E(val)+"</div><div class='acN'>"+note+"</div></div></div>";
+    if(wab){ const dg=String(val).replace(/\D/g,""); if(dg.length>=8) h+="<a class='acW' href='https://wa.me/"+(dg.length===8?"226"+dg:dg)+"' target='_blank' rel='noopener'>💬 Écrire au vrai WhatsApp</a>"; } });
+  h+="<div class='acKo'>⛔ Un numéro différent ? C’est une arnaque.<span>Ne payez rien"+(wa?" et écrivez-nous au vrai WhatsApp ci-dessus.":".")+"</span></div>";
+  d.innerHTML=h; return d; }
+const SQ_ICO="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><defs><linearGradient id='sqg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#e9c96a'/><stop offset='.5' stop-color='#c9971f'/><stop offset='1' stop-color='#9c7212'/></linearGradient></defs><path d='M100.0 5.5L102.4 6.8L104.7 10.1L106.8 13.4L108.9 15.0L111.3 13.9L114.1 11.1L117.0 8.4L119.6 7.6L121.8 9.4L123.3 13.1L124.7 16.8L126.4 18.7L129.0 18.2L132.3 16.0L135.7 13.9L138.4 13.7L140.1 15.9L140.9 19.8L141.4 23.7L142.8 26.0L145.4 26.0L149.0 24.5L152.8 23.2L155.5 23.5L156.7 26.1L156.6 30.1L156.4 34.0L157.2 36.5L159.8 37.0L163.6 36.4L167.6 35.9L170.2 36.8L170.9 39.5L169.9 43.4L168.9 47.1L169.2 49.7L171.5 50.8L175.5 51.0L179.5 51.3L181.8 52.7L181.9 55.5L180.2 59.1L178.4 62.6L178.1 65.2L180.2 66.8L184.0 67.7L187.8 68.9L189.9 70.8L189.3 73.5L186.9 76.7L184.4 79.7L183.6 82.2L185.4 84.2L188.9 85.9L192.4 87.8L194.0 90.1L192.9 92.7L189.9 95.3L186.8 97.7L185.5 100.0L186.8 102.3L189.9 104.7L192.9 107.3L194.0 109.9L192.4 112.2L188.9 114.1L185.4 115.8L183.6 117.8L184.4 120.3L186.9 123.3L189.3 126.5L189.9 129.2L187.8 131.1L184.0 132.3L180.2 133.2L178.1 134.8L178.4 137.4L180.2 140.9L181.9 144.5L181.8 147.2L179.5 148.7L175.5 149.0L171.5 149.2L169.2 150.3L168.9 152.9L169.9 156.6L170.9 160.5L170.2 163.2L167.6 164.1L163.6 163.6L159.8 163.0L157.2 163.5L156.4 166.0L156.6 169.9L156.7 173.9L155.5 176.5L152.8 176.8L149.0 175.5L145.4 174.0L142.8 174.0L141.4 176.3L140.9 180.2L140.1 184.1L138.4 186.3L135.7 186.1L132.3 184.0L129.0 181.8L126.4 181.3L124.7 183.2L123.3 186.9L121.8 190.6L119.6 192.4L117.0 191.6L114.1 188.9L111.3 186.1L108.9 185.0L106.8 186.6L104.7 189.9L102.4 193.2L100.0 194.5L97.6 193.2L95.3 189.9L93.2 186.6L91.1 185.0L88.7 186.1L85.9 188.9L83.0 191.6L80.4 192.4L78.2 190.6L76.7 186.9L75.3 183.2L73.6 181.3L71.0 181.8L67.7 184.0L64.3 186.1L61.6 186.3L59.9 184.1L59.1 180.2L58.6 176.3L57.3 174.0L54.6 174.0L51.0 175.5L47.2 176.8L44.5 176.5L43.3 173.9L43.4 169.9L43.6 166.0L42.8 163.5L40.2 163.0L36.4 163.6L32.4 164.1L29.8 163.2L29.1 160.5L30.1 156.6L31.1 152.9L30.8 150.3L28.5 149.2L24.5 149.0L20.5 148.7L18.2 147.3L18.1 144.5L19.8 140.9L21.6 137.4L21.9 134.8L19.8 133.2L16.0 132.3L12.2 131.1L10.1 129.2L10.7 126.5L13.1 123.3L15.6 120.3L16.4 117.8L14.6 115.8L11.1 114.1L7.6 112.2L6.0 109.9L7.1 107.3L10.1 104.7L13.2 102.3L14.5 100.0L13.2 97.7L10.1 95.3L7.1 92.7L6.0 90.1L7.6 87.8L11.1 85.9L14.6 84.2L16.4 82.2L15.6 79.7L13.1 76.7L10.7 73.5L10.1 70.8L12.2 68.9L16.0 67.7L19.8 66.8L21.9 65.2L21.6 62.6L19.8 59.1L18.1 55.5L18.2 52.7L20.5 51.3L24.5 51.0L28.5 50.8L30.8 49.7L31.1 47.1L30.1 43.4L29.1 39.5L29.8 36.8L32.4 35.9L36.4 36.4L40.2 37.0L42.8 36.5L43.6 34.0L43.4 30.1L43.3 26.1L44.5 23.5L47.2 23.2L51.0 24.5L54.6 26.0L57.3 26.0L58.6 23.7L59.1 19.8L59.9 15.9L61.6 13.7L64.3 13.9L67.7 16.0L71.0 18.2L73.6 18.7L75.3 16.8L76.7 13.1L78.2 9.4L80.4 7.6L83.0 8.4L85.9 11.1L88.7 13.9L91.1 15.0L93.2 13.4L95.3 10.1L97.6 6.8Z' fill='url(#sqg)'/><circle cx='100' cy='100' r='77' fill='#13294b'/><circle cx='100' cy='100' r='71' fill='none' stroke='#c9971f' stroke-width='2.2'/><path d='M100.0 32.5L101.8 37.5L107.1 37.7L102.9 41.0L104.4 46.1L100.0 43.1L95.6 46.1L97.1 41.0L92.9 37.7L98.2 37.5Z' fill='#c9971f'/><rect x='66.8' y='66.8' width='24.3' height='24.3' rx='4.8' fill='none' stroke='#c9971f' stroke-width='5.7'/><rect x='73.3' y='73.3' width='11.4' height='11.4' rx='2' fill='#fff'/><rect x='108.8' y='66.8' width='24.3' height='24.3' rx='4.8' fill='none' stroke='#c9971f' stroke-width='5.7'/><rect x='115.3' y='73.3' width='11.4' height='11.4' rx='2' fill='#fff'/><rect x='66.8' y='108.8' width='24.3' height='24.3' rx='4.8' fill='none' stroke='#c9971f' stroke-width='5.7'/><rect x='73.3' y='115.3' width='11.4' height='11.4' rx='2' fill='#fff'/><rect x='99' y='64' width='6' height='6' rx='1.2' fill='#c9971f'/><rect x='99' y='76' width='6' height='6' rx='1.2' fill='#c9971f'/><rect x='64' y='99' width='6' height='6' rx='1.2' fill='#c9971f'/><rect x='76' y='99' width='6' height='6' rx='1.2' fill='#c9971f'/><rect x='99' y='99' width='6' height='6' rx='1.2' fill='#c9971f'/><rect x='88' y='88' width='6' height='6' rx='1.2' fill='#c9971f'/><path d='M106 122L118 134L140 108' fill='none' stroke='#c9971f' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+const CAT={etat_c:{f:"État",n:"État – administration centrale (Présidence, Primature, ministères)",c:"#0b6b34",l:"ÉTAT · CENTRAL"},etat_r:{f:"État",n:"État – niveau régional (gouvernorat, directions régionales)",c:"#0b6b34",l:"ÉTAT · RÉGION"},etat_p:{f:"État",n:"État – niveau provincial (haut-commissariat, directions provinciales, préfectures)",c:"#0b6b34",l:"ÉTAT · PROVINCE"},ep:{f:"État",n:"Établissement public, société d’État, office",c:"#0b6b34",l:"ÉTABLISSEMENT PUBLIC"},com:{f:"Collectivités",n:"Commune (mairie)",c:"#8b1a1a",l:"COMMUNE"},creg:{f:"Collectivités",n:"Conseil régional",c:"#8b1a1a",l:"CONSEIL RÉGIONAL"},educ_pu:{f:"Éducation",n:"Établissement scolaire public",c:"#13294b",l:"ÉDUCATION · PUBLIC"},educ_pr:{f:"Éducation",n:"Établissement scolaire privé",c:"#13294b",l:"ÉDUCATION · PRIVÉ"},entr:{f:"Entreprise",n:"Entreprise, commerce",c:"#a87408",l:"ENTREPRISE"},asso:{f:"Association",n:"Association, ONG, confession",c:"#6a1b9a",l:"ASSOCIATION · ONG"},perso:{f:"Particulier",n:"Personnalité, artiste, influenceur",c:"#c2185b",l:"PERSONNALITÉ"}};
+const REG_URL="https://rcelegance.github.io/SceauQR/registre.json", REG_PAGE="https://rcelegance.github.io/SceauQR/registre.html";
+/* clé publique du gardien gravée dans l’application : un registre signé par une autre clé est refusé */
+const REG_PIN={x:"",y:""};
+function sqCatChip(cat){ const C=CAT[cat]; return C?"<em class='sqCat' style='background:"+C.c+"'>"+C.l+"</em>":""; }
+function sqRegLire(o){ try{ if(!o||!o.t||(REG_PIN.x&&(o.gx!==REG_PIN.x||o.gy!==REG_PIN.y))||!sqVerif(o.gx,o.gy,o.t,o.sig)) return null; const R=sqUnJ(o.t.slice(3)); R.gk=o.gx.slice(0,10); return R; }catch(e){ return null; } }
+function sqRegLigne(ph,cls,html){ ph.className="sqReg "+cls; ph.innerHTML=html; }
+async function sqRegCheck(ph,CFG){ if(!CFG||!CFG.root) return; sqRegLigne(ph,"att","⏳ Vérification au registre KOASAFANDE…");
+  let R=null; try{ if(window.SQ_REG_LOCAL) R=window.SQ_REG_LOCAL; else { const ct=new AbortController(); const tm=setTimeout(()=>ct.abort(),7000); const r=await fetch(REG_URL+"?t="+Date.now(),{cache:"no-store",signal:ct.signal}); clearTimeout(tm); if(!r.ok) throw 0; R=sqRegLire(await r.json()); if(!R) throw 0; } }
+  catch(e){ sqRegLigne(ph,"att","⚠️ <b>Registre non joignable</b> : la signature est valide, mais revérifiez avec du réseau pour voir l’inscription au registre."); return; }
+  const e=(R.e||[]).find(x=>x.k===CFG.root.kid);
+  if(!e){ sqRegLigne(ph,"att","ℹ️ <b>"+sqEsc(CFG.org)+"</b> n’est pas encore inscrite au registre KOASAFANDE. Prudence avant tout paiement."); return; }
+  if(e.s==="susp"){ sqRegLigne(ph,"ko","⛔ <b>Inscription suspendue</b> au registre KOASAFANDE depuis le "+sqEsc(e.ds||"")+". Ne payez pas : contactez l’organisation par un autre moyen."); return; }
+  sqRegLigne(ph,"ok","🛡️ <b>Inscrite au registre KOASAFANDE</b> depuis le "+sqEsc(e.d)+" "+sqCatChip(e.cat)+(e.rat?"<br><small>Rattachement : <b>"+sqEsc(e.rat)+"</b></small>":"")+"<br><small>Catégorie confirmée par le registre : "+sqEsc((CAT[e.cat]||{}).n||"")+(CFG.cat&&CFG.cat!==e.cat?" · <b style='color:#b00020'>attention : la couleur affichée ne correspond pas</b>":"")+"</small>"); }
+/* ===== BIENS (téléphones, motos, ordinateurs…) : registre des biens déclarés volés ou perdus =====
+   Le registre public ne contient jamais le numéro de série en clair ni le nom du propriétaire : seulement une empreinte SHA-256. */
+const SQ_LAB_SERIE="N° de série / IMEI / châssis";
+const sqSerieN=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+function sqSerieH(s){ const n=sqSerieN(s); if(n.length<5) return ""; return [...sgSha(sgU8("SQB1|"+n))].map(v=>v.toString(16).padStart(2,"0")).join("").slice(0,32); }
+function sqImeiOk(s){ const n=sqSerieN(s); if(!/^\d{15}$/.test(n)) return null; let t=0; for(let i=0;i<15;i++){ let d=+n[i]; if(i%2===1){ d*=2; if(d>9) d-=9; } t+=d; } return t%10===0; }
+let SQ_REG_P=null;
+function sqRegCharger(){ if(window.SQ_REG_LOCAL) return Promise.resolve(window.SQ_REG_LOCAL);
+  if(!SQ_REG_P){ SQ_REG_P=(async()=>{ const ct=new AbortController(); const tm=setTimeout(()=>ct.abort(),7000); try{ const r=await fetch(REG_URL+"?t="+Date.now(),{cache:"no-store",signal:ct.signal}); if(!r.ok) throw new Error("registre"); const R=sqRegLire(await r.json()); if(!R) throw new Error("signature"); return R; } finally{ clearTimeout(tm); } })(); SQ_REG_P.catch(()=>{ SQ_REG_P=null; }); }
+  return SQ_REG_P; }
+/* un bien peut être retrouvé par l’un de ses identifiants : n° de série/IMEI/châssis, n° du moteur ou plaque */
+function sqBienTrouver(R,ids){ const hs=[].concat(ids).map(sqSerieH).filter(Boolean); if(!hs.length) return null; return ((R&&R.b)||[]).find(x=>hs.includes(x.h)||hs.includes(x.hm)||hs.includes(x.hi))||null; }
+function sqBienHTML(b,R){ const E=sqEsc;
+  if(!b) return {cls:"ok",h:"✅ <b>Aucun signalement de vol ou de perte</b> pour ce numéro au registre KOASAFANDE"+(R&&R.v?" (mis à jour le "+E(R.v)+")":"")+".<br><small>Ce n’est pas une preuve de propriété : demandez aussi l’<b>acte de propriété</b> signé et comparez les numéros sur l’objet lui-même.</small>"};
+  if(b.s==="retrouve") return {cls:"att",h:"ℹ️ Ce bien avait été déclaré "+(b.p?"perdu":"volé")+" le "+E(b.d)+", puis <b>retrouvé</b> le "+E(b.dr||"")+"."};
+  return {cls:"ko",h:"⛔ <b>BIEN DÉCLARÉ "+(b.s==="perdu"?"PERDU":"VOLÉ")+"</b> le "+E(b.d)+"<br>Bien déclaré : <b>"+E(b.t||"?")+"</b><br><small>Déclaration : "+E(b.org||"")+(b.ref?" · "+(/^p\.?\s?v/i.test(b.ref)?"":"PV n° ")+E(b.ref):"")+"</small><br><b>Ne l’achetez pas. Ne le payez pas.</b>"
+    +"<br><small>Si l’objet ne ressemble pas au bien déclaré, son numéro a peut-être été <b>copié ou regravé</b> : c’est aussi suspect.<br>C’est votre bien et il est signalé par erreur ? Présentez-vous à ce service avec votre acte de propriété.</small>"}; }
+/* alerte à la police : seulement si la personne le décide ; sa position n’est jointe que si elle l’accepte */
+function sqTelIntl(t){ let d=String(t||"").replace(/\D/g,""); if(d.length===8) d="226"+d; return d.length>=11?d:""; }
+function sqAlerte(ph,b){ const z=document.createElement("div"); z.style.cssText="margin-top:10px;padding:12px;border:1.5px solid #b00020;border-radius:12px;background:#fff";
+  const btn=(txt,bg,fn)=>{ const x=document.createElement("button"); x.className="btn"; x.style.cssText="background:"+bg+";color:#fff;border:none;margin-top:8px"; x.textContent=txt; x.onclick=fn; z.appendChild(x); return x; };
+  const p=document.createElement("div"); p.innerHTML="<b>🚨 Vous voyez cet objet en ce moment ?</b><br><small>Vous pouvez prévenir le service qui a reçu la plainte. <b>Rien n’est envoyé sans votre accord</b>, et KOASAFANDE ne garde aucune trace. <b>Ne vous confrontez jamais au vendeur</b> : éloignez-vous d’abord.</small>"; z.appendChild(p);
+  const lieu=document.createElement("input"); lieu.placeholder="Lieu (quartier, marché, repère…) – facultatif"; lieu.style.cssText="width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1.5px solid #c9c9c9;font-size:1rem;box-sizing:border-box"; z.appendChild(lieu);
+  const out=document.createElement("div");
+  const envoyer=pos=>{ out.innerHTML=""; const now=new Date(); const q=v=>String(v).padStart(2,"0");
+    const msg="ALERTE KOASAFANDE – bien déclaré "+(b.s==="perdu"?"perdu":"volé")+" repéré\nBien déclaré : "+(b.t||"?")+"\nDéclaration : "+(b.org||"")+(b.ref?" – "+b.ref:"")+" du "+b.d+"\nVu le "+q(now.getDate())+"/"+q(now.getMonth()+1)+"/"+now.getFullYear()+" à "+q(now.getHours())+"h"+q(now.getMinutes())
+      +(lieu.value.trim()?"\nLieu : "+lieu.value.trim():"")+(pos?"\nPosition : https://maps.google.com/?q="+pos.coords.latitude.toFixed(6)+","+pos.coords.longitude.toFixed(6)+" (précision ± "+Math.round(pos.coords.accuracy)+" m)":"\nPosition : non partagée")+"\n(Message envoyé volontairement par un citoyen.)";
+    const pre=document.createElement("div"); pre.style.cssText="white-space:pre-wrap;background:#f6f6f6;border-radius:10px;padding:10px;margin-top:8px;font-size:.92rem"; pre.textContent=msg; out.appendChild(pre);
+    const tel=sqTelIntl(b.tel), lien=(h,txt,bg)=>{ const a=document.createElement("a"); a.href=h; a.target="_blank"; a.rel="noopener"; a.className="btn"; a.style.cssText="display:block;text-align:center;text-decoration:none;background:"+bg+";color:#fff;margin-top:8px"; a.textContent=txt; out.appendChild(a); };
+    if(tel){ lien("sms:+"+tel+"?body="+encodeURIComponent(msg),"✉️ Envoyer par SMS au service (marche sans Internet)","#b00020"); lien("tel:+"+tel,"📞 Appeler le service","#13294b"); lien("https://wa.me/"+tel+"?text="+encodeURIComponent(msg),"💬 Ou par WhatsApp, si vous préférez","#0a6b2d"); }
+    else { const n=document.createElement("p"); n.className="aide"; n.innerHTML="Ce service n’a pas laissé de numéro au registre. Appelez la <b>Police nationale au 17</b> et lisez-lui ce message."; out.appendChild(n); lien("tel:17","📞 Appeler le 17","#13294b"); }
+    const c=document.createElement("button"); c.className="btn clair"; c.style.marginTop="8px"; c.textContent="📋 Copier le message"; c.onclick=()=>{ try{ navigator.clipboard.writeText(msg); c.textContent="✓ Copié"; }catch(e){} }; out.appendChild(c); };
+  btn("📍 Prévenir la police avec ma position","#b00020",ev=>{ const x=ev.currentTarget; if(!navigator.geolocation){ envoyer(null); return; } x.textContent="⏳ Recherche de votre position…"; x.disabled=true;
+    navigator.geolocation.getCurrentPosition(pos=>{ x.textContent="📍 Position trouvée"; envoyer(pos); },()=>{ x.textContent="Position refusée ou introuvable"; envoyer(null); },{enableHighAccuracy:true,timeout:12000,maximumAge:0}); });
+  btn("Prévenir sans donner ma position","#555",()=>envoyer(null));
+  z.appendChild(out); ph.appendChild(z); }
+function sqBienAfficher(ph,b,R){ const o=sqBienHTML(b,R); sqRegLigne(ph,o.cls,o.h); if(b&&b.s!=="retrouve") sqAlerte(ph,b); }
+async function sqBienCheck(ph,ids){ sqRegLigne(ph,"att","⏳ Recherche dans le registre des biens volés…"); let R=null;
+  try{ R=await sqRegCharger(); }catch(e){ ph.innerHTML=""; sqRegLigne(ph,"att","⚠️ <b>Registre non joignable</b> : impossible de savoir si ce bien est déclaré volé. Revérifiez avec du réseau avant d’acheter."); return; }
+  ph.innerHTML=""; sqBienAfficher(ph,sqBienTrouver(R,ids),R); }
+/* ===== NUMÉROS SIGNALÉS POUR ARNAQUE (confirmés par la police ; la liste publique ne montre pas les numéros) ===== */
+const sqNumN=t=>{ let d=String(t||"").replace(/\D/g,""); if(d.length===13&&d.indexOf("00226")===0) d=d.slice(5); else if(d.length===11&&d.indexOf("226")===0) d=d.slice(3); return d; };
+const sqEstNumero=q=>{ const s=String(q||"").trim(); return /^[+\d\s.\-()]{8,20}$/.test(s)&&sqNumN(s).length===8; };
+function sqNumH(t){ const d=sqNumN(t); return d.length===8?[...sgSha(sgU8("SQN1|"+d))].map(v=>v.toString(16).padStart(2,"0")).join("").slice(0,32):""; }
+function sqNumTrouver(R,t){ const h=sqNumH(t); return h?(((R&&R.x)||[]).find(x=>x.h===h)||null):null; }
+function sqOrgParNumero(R,t){ const d=sqNumN(t); if(d.length!==8) return []; return ((R&&R.e)||[]).filter(e=>{ const a=e.an||{}; return [a.wa,a.om].some(n=>sqNumN(n)===d); }); }
+/* feu tricolore : un grand voyant que tout le monde comprend */
+function sqFeu(ph,c,titre,detail){ const C={vert:["#0a6b2d","🟢"],rouge:["#b00020","🔴"],orange:["#9a5b00","🟠"]}[c]; const d=document.createElement("div"); d.className="sqFeu sqFeu-"+c;
+  d.style.cssText="display:flex;gap:12px;align-items:flex-start;background:"+C[0]+";color:#fff;border-radius:16px;padding:14px;margin:8px 0";
+  d.innerHTML="<span style='font-size:2.2rem;line-height:1'>"+C[1]+"</span><div><b style='font-size:1.15rem;display:block'>"+titre+"</b>"+(detail?"<div style='font-size:.93rem;margin-top:4px'>"+detail+"</div>":"")+"</div>"; ph.appendChild(d); return d; }
+/* LE SERVICE UNIQUE « AVANT DE PAYER » : un numéro de téléphone, un IMEI, un châssis, un moteur ou une plaque → vert / rouge / orange */
+function sqToutVerifier(ph,R,q,carteOrg){ ph.innerHTML=""; const E=sqEsc; q=String(q||"").trim(); if(!q) return;
+  if(/^https?:|^S1~/i.test(q)){ sqFeu(ph,"orange","C’est un lien ou un QR","Utilisez « Scanner un QR » pour vérifier un document."); return; }
+  if(sqEstNumero(q)){ const x=sqNumTrouver(R,q), os=sqOrgParNumero(R,q);
+    if(x) sqFeu(ph,"rouge","NUMÉRO SIGNALÉ POUR ARNAQUE","Confirmé par "+E(x.org||"la police")+" le "+E(x.d)+(x.m?" : "+E(x.m):"")+".<br><b>Ne payez pas. Ne donnez aucun code.</b>");
+    os.forEach(e=>{ if(e.s==="susp") sqFeu(ph,"rouge","Organisation SUSPENDUE : "+E(e.org),"Ne payez pas."); else { sqFeu(ph,"vert","Numéro officiel de "+E(e.org),"Inscrite au registre depuis le "+E(e.d)+"."); if(carteOrg){ const w=document.createElement("div"); w.innerHTML=carteOrg(e); ph.appendChild(w); } } });
+    if(!x&&!os.length) sqFeu(ph,"orange","Numéro inconnu du registre","Ce n’est pas une preuve d’arnaque, mais ce numéro n’appartient à aucune organisation vérifiée. <b>Ne payez jamais d’avance</b> à un inconnu.");
+    return; }
+  if(sqSerieN(q).length<5){ sqFeu(ph,"orange","Trop court","Tapez un numéro de téléphone (8 chiffres), un IMEI, ou le châssis, le moteur ou la plaque d’une moto."); return; }
+  const b=sqBienTrouver(R,q);
+  if(!b) sqFeu(ph,"vert","Aucun signalement de vol","Pour ce numéro au registre"+(R&&R.v?" (mis à jour le "+E(R.v)+")":"")+". Ce n’est pas une preuve de propriété : demandez l’<b>acte de propriété</b> et comparez les numéros sur l’objet.");
+  else if(b.s==="retrouve") sqFeu(ph,"orange","Bien retrouvé","Déclaré "+(b.p?"perdu":"volé")+" le "+E(b.d)+", retrouvé le "+E(b.dr||"")+".");
+  else { sqFeu(ph,"rouge","BIEN DÉCLARÉ "+(b.s==="perdu"?"PERDU":"VOLÉ"),"Le "+E(b.d)+" : <b>"+E(b.t||"")+"</b><br>Déclaration : "+E(b.org||"")+(b.ref?" · "+E(b.ref):"")+"<br><b>Ne l’achetez pas. Ne le payez pas.</b><br><small>Si l’objet ne ressemble pas au bien déclaré, son numéro a peut-être été copié ou regravé : c’est aussi suspect. C’est votre bien et il est signalé par erreur ? Allez voir ce service avec votre acte de propriété.</small>"); sqAlerte(ph,b); }
+  if(sqImeiOk(q)===false){ const p=document.createElement("p"); p.className="aide"; p.textContent="⚠️ 15 chiffres, mais ce n’est pas un IMEI valable : vérifiez la saisie (un IMEI modifié est suspect)."; ph.appendChild(p); } }
+/* lecture à voix haute (pour ceux qui lisent difficilement) */
+function sqLire(zone){ const s=window.speechSynthesis; if(!s||!window.SpeechSynthesisUtterance){ alert("La lecture à voix haute n’est pas disponible sur ce téléphone."); return; } if(s.speaking){ s.cancel(); return; }
+  const t=String((zone||document.body).innerText||"").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B00}-\u{2BFF}]/gu," ").replace(/[ \t]+/g," ").slice(0,3500);
+  const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=0.92; const v=(s.getVoices()||[]).find(x=>/^fr/i.test(x.lang)); if(v) u.voice=v; s.speak(u); }
+function sqMarque(ok,CFG){ const d=document.createElement("div"); const ch=CFG?sqCatChip(CFG.cat):""; if(ok){ d.className="sqM"; d.innerHTML=SQ_ICO+"<div><b>Vérifié par Sceau<span>QR</span></b>"+ch+"<small>Sceau numérique authentique · Créé au Burkina Faso</small></div>"; }
+  else { d.className="sqM sqMko"; d.innerHTML="<div><b>Pas de sceau KOASAFANDE valide</b><small>Un vrai QR KOASAFANDE affiche ce sceau doré :</small></div>"+SQ_ICO; } return d; }
+function sqResultat(z,A,CFG,o){ o=o||{}; z.innerHTML=""; z.appendChild(sqMarque(A.etat==="ok",CFG)); if(A.etat==="ok"){ const ph=document.createElement("div"); z.appendChild(ph); sqRegCheck(ph,CFG); const ids=[...String(A.data).matchAll(/\n(?:N° de série \/ IMEI \/ châssis|N° du moteur|Immatriculation) : ([^\n]+)/g)].map(m=>m[1]); if(ids.length){ const pb=document.createElement("div"); z.appendChild(pb); sqBienCheck(pb,ids); } } const col=A.etat==="ok"?"#0a6b2d":A.etat==="retire"||A.etat==="vide"?"#8a5a00":"#b00020";
+  const estAnnu=A.data&&/^ANNUAIRE DES COMPTES OFFICIELS/.test(A.data);
+  if(estAnnu&&A.etat==="ok"){ z.appendChild(sqCourtAnnu(A.data)); const det=document.createElement("details"); det.className="acPlus"; const su=document.createElement("summary"); su.textContent="Plus de vérifications"; det.appendChild(su);
+    const c=document.createElement("div"); c.className="contenu"; c.textContent=A.data; det.appendChild(c); det.appendChild(sqGuideAnnu(A.data,true)); z.appendChild(det);
+    if(A.signe){ const s=document.createElement("p"); s.className="aide"; s.style.fontSize=".8rem"; s.innerHTML="Clé de signature : <b>"+sqEsc(A.signe.n)+"</b>"+(A.signe.f?" – "+sqEsc(A.signe.f):"")+" · "+sqEsc(CFG.org); det.appendChild(s); }
+    z.scrollIntoView({behavior:"smooth"}); return; }
+  const v=document.createElement("div"); v.className="verdict"; v.style.background=col; v.textContent=A.titre; z.appendChild(v); if(A.etat==="faux"){ const al=document.createElement("div"); al.style.cssText="border:2px solid #b00020;border-radius:10px;padding:10px;margin:10px 0;background:#fff5f5"; al.innerHTML="<b>🚨 Ce document peut être un faux.</b><br>N’envoyez pas d’argent et ne donnez aucun code. Vous pouvez le signaler au <b>BCLCC</b> (lutte contre la fraude) :<br><a href='https://alerte.bclcc.gov.bf' target='_blank' rel='noopener' style='display:inline-block;margin-top:6px;padding:8px 12px;background:#b00020;color:#fff;border-radius:8px;text-decoration:none;font-weight:700'>Signaler sur Alerte-BCLCC</a>"; z.appendChild(al); }
+  if(A.data){ const PH=/\nPhoto du titulaire : #[0-9A-F]{16}/; const pm=A.photo?[0,A.photo.charAt(0),A.photo.slice(1)]:null; if(pm&&A.etat==="ok"){ const f=document.createElement("div"); f.style.cssText="text-align:center;margin:10px 0"; f.innerHTML="<img alt='' src='data:image/"+(pm[1]==="W"?"webp":"jpeg")+";base64,"+pm[2]+"' style='width:120px;height:160px;object-fit:cover;border:3px solid #0a6b2d;border-radius:8px'><div style='font-weight:700;color:#0a6b2d;margin-top:4px'>👤 Photo du titulaire : est-ce bien la personne devant vous ?</div><div style='font-size:.8rem;color:#555'>Si ce n’est pas elle, le QR a été copié d’un autre document.</div>"; z.appendChild(f); } const c=document.createElement("div"); c.className="contenu"; c.textContent=pm?A.data.replace(PH,"\nPhoto du titulaire : voir ci-dessus"):A.data; z.appendChild(c); } if(estAnnu) z.appendChild(sqGuideAnnu(A.data,A.etat==="ok"));
+  if(A.etat==="ok"&&!o.sansMemoire){ const dj=sqDejaVu(A.data,CFG); if(dj) z.appendChild(dj); }
+  if(A.signe){ const s=document.createElement("p"); s.className="aide"; s.innerHTML="Signé par : <b>"+sqEsc(A.signe.n)+"</b>"+(A.signe.f?" – "+sqEsc(A.signe.f):"")+"<br>"+sqEsc(CFG.org); z.appendChild(s); }
+  if(A.etat==="ok") { const p=document.createElement("p"); p.className="aide"; p.innerHTML="<b>Comparez mot pour mot</b> ce contenu avec le papier. Si un seul mot ou chiffre diffère, le papier a été modifié."; z.appendChild(p); }
+  const m=A.data&&A.data.match(/Empreinte du fichier : ([0-9A-F]{16})/);
+  if(m&&A.etat==="ok"){ const fi=document.createElement("input"); fi.type="file"; fi.accept="application/pdf,.pdf"; fi.hidden=true; z.appendChild(fi);
+    const b=document.createElement("button"); b.className="btn clair"; b.textContent="📄 Vérifier aussi le fichier PDF reçu"; z.appendChild(b); const r=document.createElement("p"); r.className="aide"; z.appendChild(r);
+    b.onclick=()=>fi.click(); fi.onchange=async()=>{ const f=fi.files[0]; fi.value=""; if(!f) return; r.textContent="Calcul…"; const e=await sqEmpreinte(f); r.innerHTML=e===m[1]?"<b style='color:#0a6b2d'>✅ Le fichier est exactement celui qui a été signé.</b>":"<b style='color:#b00020'>❌ Ce fichier n’est pas celui qui a été signé (il a été changé).</b>"; }; }
+  z.scrollIntoView({behavior:"smooth"}); }
+
+/* ===== KOASAFANDE P : une page entière dans plusieurs QR (texte complet, vérifiable hors ligne) ===== */
+const SQP_A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-.";
+function sqpEnc(b){ let n=1n; for(const v of b) n=(n<<8n)|BigInt(v); let s=""; while(n>0n){ s=SQP_A[Number(n%38n)]+s; n/=38n; } return s; }
+function sqpDec(s){ let n=0n; for(const ch of String(s).toUpperCase()){ const i=SQP_A.indexOf(ch); if(i<0) return null; n=n*38n+BigInt(i); } const o=[]; while(n>0n){ o.unshift(Number(n&255n)); n>>=8n; } if(o[0]!==1) return null; return new Uint8Array(o.slice(1)); }
+const sqpHex=b=>[...b].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+const sqpRefH=ref=>sgSha(sgU8(String(ref))).slice(0,4);
+async function sqpFlux(bytes,mode){ const cs=mode==="c"?new CompressionStream("deflate-raw"):new DecompressionStream("deflate-raw"); const w=cs.writable.getWriter(); w.write(bytes); w.close(); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+const sqpEst=t=>/#p=[0-9A-Za-z.\-]+\s*$/.test(String(t||"").trim());
+/* lit le texte d’un QR « partie » → {base, ref, page, pages, k, K, chunk} */
+function sqpLire(t){ t=String(t||"").trim(); const i=t.indexOf("#p="); if(i<0) return null; const b=sqpDec(t.slice(i+3)); if(!b||b.length<10||b[0]!==0x50) return null;
+  const o={base:t.slice(0,i),ref:sqpHex(b.slice(1,5)),page:b[5],pages:b[6],k:b[7],K:b[8],chunk:b.slice(9)}; if(!o.page||!o.pages||!o.k||!o.K||o.k>o.K||o.page>o.pages) return null; return o; }
+/* assemble les parties et vérifie la signature → objet résultat (même forme que sqAnalyser) */
+async function sqpVerifier(parts,CFG){ const R=o=>Object.assign({etat:"faux",data:""},o); const K=parts[0].K;
+  let n=0; for(let k=1;k<=K;k++) n+=parts[k-1].chunk.length; const flux=new Uint8Array(n); let p=0; for(let k=1;k<=K;k++){ flux.set(parts[k-1].chunk,p); p+=parts[k-1].chunk.length; }
+  if(flux.length<70) return R({titre:"❌ Ce code est abîmé ou incomplet."});
+  const sig=sgB64(flux.slice(flux.length-64)); let txt="";
+  try{ txt=new TextDecoder().decode(await sqpFlux(flux.slice(0,flux.length-64),"d")); }catch(e){ return R({titre:"❌ DOCUMENT MODIFIÉ OU FAUX : les QR de cette page ne vont pas ensemble ou ont été changés."}); }
+  const j=txt.indexOf("\n"); if(j<1) return R({titre:"❌ Ce code est abîmé ou incomplet."}); const cert=txt.slice(0,j), data=txt.slice(j+1);
+  let signe, qui;
+  if(cert==="C"){ signe={x:CFG.root.x,y:CFG.root.y,n:CFG.chef.n,f:CFG.chef.f,k:CFG.root.kid}; qui="C"; }
+  else { const c=sqCertLire(cert); if(!c||!sqVerif(CFG.root.x,CFG.root.y,c.t,c.sig)) return R({data,titre:"❌ FAUX : le signataire n’est pas reconnu par "+CFG.org+"."}); signe=c.pl; qui=c.pl.k; }
+  if(!sqVerif(signe.x,signe.y,sqMsg(CFG.root.kid,qui,data),sig)) return R({data,etat:"mod",titre:"❌ DOCUMENT MODIFIÉ OU FAUX : la signature ne correspond pas à ce contenu."});
+  const mr=data.match(/\nRéférence : ([^\n]+)/), mp=data.match(/\nPage : (\d+)\/(\d+)/), a=parts[0];
+  if(!mr||!mp||sqpHex(sqpRefH(mr[1]))!==a.ref||+mp[1]!==a.page||+mp[2]!==a.pages) return R({data,etat:"mod",titre:"❌ DOCUMENT MODIFIÉ OU FAUX : les numéros de page ou la référence ont été changés."});
+  const rv=(CFG.rev||[]).find(r=>r.k===signe.k);
+  if(rv) return R({data,etat:"retire",signe,titre:"⚠️ Signature juste, mais ce signataire a été retiré le "+rv.d+". Demandez une confirmation à "+CFG.org+"."});
+  return R({data,etat:"ok",signe,ref:mr[1],titre:"✅ PAGE "+a.page+"/"+a.pages+" AUTHENTIQUE : le texte ci-dessous est exactement celui de la page signée."}); }
+/* mémoire des parties reçues (30 min), partagée entre les onglets */
+function sqpMem(f){ let M={}; try{ M=JSON.parse(localStorage.getItem("sqp")||"{}"); }catch(e){} const now=Date.now(); for(const k in M) if(now-M[k].t>1800000) delete M[k]; const r=f(M); try{ localStorage.setItem("sqp",JSON.stringify(M)); }catch(e){} return r; }
+function sqpRanger(o){ const cle=o.ref+"|"+o.page; return sqpMem(M=>{ let g=M[cle]; if(!g||g.K!==o.K) g=M[cle]={K:o.K,pages:o.pages,P:{},t:0}; g.t=Date.now(); g.P[o.k]=sgB64(o.chunk); return {cle,K:g.K,recus:Object.keys(g.P).map(Number)}; }); }
+function sqpGroupe(cle){ return sqpMem(M=>{ const g=M[cle]; if(!g) return null; const [ref,page]=cle.split("|"); const parts=[]; for(let k=1;k<=g.K;k++){ if(!g.P[k]) return null; parts.push({ref,page:+page,pages:g.pages,k,K:g.K,chunk:sgUnB64(g.P[k])}); } return parts; }); }
+function sqpPagesVues(ref,page,pages){ let V={}; try{ V=JSON.parse(localStorage.getItem("sqpv")||"{}"); }catch(e){} const l=new Set(V[ref]||[]); if(page) l.add(page); V[ref]=[...l].sort((a,b)=>a-b); try{ localStorage.setItem("sqpv",JSON.stringify(V)); }catch(e){} return V[ref]; }
+/* caméra continue : reste ouverte jusqu’au dernier QR */
+let SQP_VU="";
+async function sqpCamera(z,onTxt){ if(!("BarcodeDetector" in window)){ const m=document.createElement("p"); m.className="aide"; m.innerHTML="<b>Ce téléphone ne lit pas les QR dans la page.</b> Scannez chaque QR restant avec l’appareil photo du téléphone : les parties s’ajoutent toutes seules ici."; z.appendChild(m); return; }
+  sqStop(); const vid=document.createElement("video"); vid.className="sqVid"; vid.setAttribute("playsinline",""); vid.muted=true; z.appendChild(vid);
+  const msg=document.createElement("p"); msg.className="aide"; msg.textContent="Visez le QR suivant, bien en face, à 15–20 cm…"; z.appendChild(msg);
+  try{ SQ_FLUX=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false}); }catch(e){ msg.textContent="Appareil photo refusé : scannez les autres QR avec l’appareil photo du téléphone."; return; }
+  vid.srcObject=SQ_FLUX; try{ await vid.play(); }catch(e){} const det=new BarcodeDetector({formats:["qr_code"]});
+  const tour=async()=>{ if(!SQ_FLUX) return; let r=[]; try{ r=await det.detect(vid); }catch(e){}
+    for(const x of r){ const v=x.rawValue; if(v&&v!==SQP_VU){ SQP_VU=v; try{ navigator.vibrate&&navigator.vibrate(70); }catch(e){} if(await onTxt(v)) { sqStop(); return; } } }
+    SQ_TOUR=setTimeout(tour,200); }; tour(); }
+/* réception d’une partie : orange tant que la page n’est pas complète */
+async function sqpRecevoir(res,t,CFG){ const o=sqpLire(t); const base=u=>String(u).replace(/index\.html$/,"").replace(/\/?$/,"/");
+  if(!o) { sqResultat(res,{etat:"faux",data:"",titre:"❌ Ce code est abîmé ou incomplet."},CFG); return true; }
+  if(base(o.base)!==base(CFG.url)){ let h=""; try{ h=new URL(o.base).hostname; }catch(e){} sqResultat(res,{etat:"faux",data:"",titre:"❌ FAUX – IMITATION : ce QR imite un document signé, mais il mène vers « "+h+" ». La seule page officielle est "+CFG.url+". N’y tapez aucun code."},CFG); return true; }
+  const g=sqpRanger(o); const parts=g.recus.length===g.K?sqpGroupe(g.cle):null;
+  if(parts){ const A=await sqpVerifier(parts,CFG); sqStop(); sqResultat(res,A,CFG,{sansMemoire:true});
+    if(A.etat==="ok"){ const vues=sqpPagesVues(o.ref,o.page,o.pages); const d=document.createElement("div"); d.className="verdict"; d.style.background=vues.length===o.pages?"#0a6b2d":"#8a5a00";
+      d.textContent=o.pages===1?"Document d’une seule page : vérification complète.":vues.length===o.pages?"✅ Les "+o.pages+" pages de ce document ont été vérifiées sur ce téléphone.":"📄 Pages vérifiées : "+vues.join(", ")+" sur "+o.pages+". Scannez aussi les QR des autres pages."; res.insertBefore(d,res.children[1]||null); }
+    return true; }
+  if(!res.querySelector(".sqpEtat")){ res.innerHTML=""; }
+  let e=res.querySelector(".sqpEtat"); if(!e){ e=document.createElement("div"); e.className="sqpEtat"; res.appendChild(e); }
+  let h="<div class='verdict' style='background:#b35c00;font-size:1.1rem'>🟠 INCOMPLET — "+g.recus.length+" QR sur "+g.K+" scanné"+(g.recus.length>1?"s":"")+"<br><span style='font-weight:600;font-size:.95rem'>Cette page N’EST PAS encore validée. Scannez TOUS les QR de la page "+o.page+"/"+o.pages+".</span></div><div style='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0'>";
+  for(let k=1;k<=g.K;k++){ const ok=g.recus.includes(k); h+="<span style='flex:1;min-width:70px;text-align:center;padding:10px 4px;border-radius:10px;font-weight:800;"+(ok?"background:#e9f5ee;color:#0a6b2d;border:2px solid #0a6b2d":"background:#fff;color:#8a5a00;border:2px dashed #b35c00")+"'>"+(ok?"✅":"⬜")+" Partie "+k+"</span>"; }
+  e.innerHTML=h+"</div>";
+  if(!res.querySelector(".sqpCam")){ const z=document.createElement("div"); z.className="sqpCam"; res.appendChild(z); const b=document.createElement("button"); b.className="btn or"; b.textContent="📷 Scanner les autres QR (la caméra reste ouverte)"; z.appendChild(b);
+    b.onclick=()=>{ b.remove(); sqpCamera(z,async v=>{ if(!sqpEst(v)){ return false; } return await sqpRecevoir(res,v,CFG); }); }; }
+  res.scrollIntoView({behavior:"smooth"}); return false; }
+
+/* anti-doublon : chaque téléphone qui vérifie garde la trace des documents déjà scannés */
+function sqDejaVu(data,CFG){ const m=String(data).split("\n")[0].match(/N° ([A-Z]-\d{4}-\d+)\s*$/); if(!m) return null; const num=m[1], cle=(CFG.root?CFG.root.kid:"")+"|"+num;
+  let V={}; try{ V=JSON.parse(localStorage.getItem("sqvus")||"{}"); }catch(e){} const av=V[cle]||[]; const maint=new Date();
+  const fmt=t=>{ const d=new Date(t); return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()+" à "+String(d.getHours()).padStart(2,"0")+" h "+String(d.getMinutes()).padStart(2,"0"); };
+  V[cle]=av.concat([maint.getTime()]).slice(-20); try{ localStorage.setItem("sqvus",JSON.stringify(V)); }catch(e){}
+  if(!av.length) return null; const b=document.createElement("div"); b.className="verdict";
+  if(/^B-/.test(num)){ b.style.background="#b00020"; b.textContent="⛔ BILLET DÉJÀ UTILISÉ : le n° "+num+" a déjà été scanné sur ce téléphone le "+fmt(av[av.length-1])+(av.length>1?" ("+av.length+" fois)":"")+". Ne le laissez pas passer une deuxième fois."; }
+  else { b.style.background="#8a5a00"; b.textContent="ℹ️ Le n° "+num+" a déjà été vérifié sur ce téléphone le "+fmt(av[av.length-1])+". Si quelqu’un présente une deuxième fois le même reçu pour un autre paiement, c’est une fraude."; }
+  return b; }
+
+const CFG={"org":"KANTAGBA Frédéric – Concepteur d'outils numériques","chef":{"n":"KANTAGBA Frédéric","f":"Concepteur d'outils numériques"},"root":{"x":"eY9pG--G-Z_uoUi0YS88g_VHiRjLJFW9HRIBbTP4c5I","y":"UnGifAZocJ78tjZrpsa1y6-og9ZYgrjp1Ag5cp_cyXo","kid":"psBGafVhHRcO"},"url":"https://rcelegance.github.io/SceauQR/","logo":"","rev":[],"v":"12/12/2026","annu":"","cat":"perso"};
+(function(){ const h=document.getElementById("hd"); h.innerHTML=(CFG.logo?"<img src='"+CFG.logo+"' alt=''>":"")+"<div><h1>"+sqEsc(CFG.org)+"</h1><small>Vérification officielle des documents</small></div>";
+  document.getElementById("org2").textContent=CFG.org; document.getElementById("adr").textContent=CFG.url; document.getElementById("adr2").textContent=CFG.url.replace(/^https?:\/\//,"").replace(/\/$/,""); document.getElementById("maj").textContent=CFG.v||"";
+  const res=document.getElementById("res");
+  const voir=t=>{ if(sqpEst(t)) return sqpRecevoir(res,t,CFG); sqResultat(res,sqAnalyser(t,CFG),CFG); };
+  sqScanner(document.getElementById("scan"),voir);
+  if(CFG.annu){ const b=document.createElement("button"); b.className="btn clair"; b.textContent="📘 Voir nos comptes officiels"; b.onclick=()=>{ voir(CFG.annu); res.scrollIntoView({behavior:"smooth"}); }; document.getElementById("scan").appendChild(b); }
+  const lire=()=>{ if(/^#p=/.test(location.hash||"")){ const u=location.href; try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} voir(u); return; } const m=(location.hash||"").match(/^#v=(S1~.+)$/); if(m){ let p=m[1]; try{ p=decodeURIComponent(p); }catch(e){} try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} voir(p); } else if(/^#comptes/.test(location.hash||"")&&CFG.annu){ document.body.classList.add("modeComptes"); const sm=document.querySelector("#hd small"); if(sm) sm.textContent="Vérification officielle des comptes"; voir(CFG.annu); } };
+  lire(); window.addEventListener("hashchange",lire);
+})();
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
